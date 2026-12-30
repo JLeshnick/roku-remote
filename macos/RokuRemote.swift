@@ -306,7 +306,9 @@ final class LocalRokuServer {
         let qs = parseQueryParams(comps?.percentEncodedQuery)
 
         if method == "GET" && (path == "/" || path == "/index.html") {
-            send(fd, status: 200, reason: "OK", contentType: "text/html; charset=utf-8", body: htmlData)
+            send(fd, status: 200, reason: "OK", contentType: "text/html; charset=utf-8", body: currentHTML())
+        } else if method == "GET", let asset = staticAsset(path) {
+            send(fd, status: 200, reason: "OK", contentType: asset.type, body: asset.data)
         } else if method == "GET" && path == "/health" {
             sendJSON(fd, status: 200, object: ["ok": true])
         } else if method == "GET" && path == "/config" {
@@ -383,6 +385,47 @@ final class LocalRokuServer {
 
         _ = sem.wait(timeout: .now() + 4.5)
         send(fd, status: respStatus, reason: respReason, contentType: respType, body: respData)
+    }
+
+    private func repoRoot() -> URL? {
+        let parent = Bundle.main.bundleURL.deletingLastPathComponent()
+        let marker = parent.appendingPathComponent("build.sh")
+        let html = parent.appendingPathComponent("index.html")
+        guard FileManager.default.fileExists(atPath: marker.path),
+              FileManager.default.fileExists(atPath: html.path) else { return nil }
+        return parent
+    }
+
+    private func currentHTML() -> Data {
+        if let root = repoRoot(), let data = try? Data(contentsOf: root.appendingPathComponent("index.html")) {
+            return data
+        }
+        return htmlData
+    }
+
+    private func staticAsset(_ path: String) -> (data: Data, type: String)? {
+        let rel = path.hasPrefix("/") ? String(path.dropFirst()) : path
+        guard !rel.isEmpty, !rel.split(separator: "/").contains("..") else { return nil }
+        let allowed = rel == "manifest.webmanifest" || rel.hasPrefix("assets/")
+        guard allowed else { return nil }
+        let root = repoRoot() ?? Bundle.main.resourceURL
+        guard let root else { return nil }
+        let url = root.appendingPathComponent(rel)
+        let resolved = url.standardizedFileURL
+        guard resolved.path.hasPrefix(root.standardizedFileURL.path) else { return nil }
+        guard let data = try? Data(contentsOf: resolved) else { return nil }
+        let ext = resolved.pathExtension.lowercased()
+        let types = [
+            "css": "text/css; charset=utf-8",
+            "js": "text/javascript; charset=utf-8",
+            "svg": "image/svg+xml",
+            "png": "image/png",
+            "woff2": "font/woff2",
+            "webmanifest": "application/manifest+json",
+            "json": "application/json; charset=utf-8",
+            "ico": "image/x-icon",
+        ]
+        return (data, types[ext] ?? "application/octet-stream")
     }
 
     private func sendJSON(_ fd: Int32, status: Int, object: Any) {

@@ -3,9 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f0f10" />
+  <meta name="theme-color" content="#090112" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Roku Remote" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./assets/icons/icon-192.png" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
   <title>Roku Remote</title>
   <script>
     (function () {
@@ -15,77 +19,110 @@
         document.documentElement.dataset.theme = isLight ? "light" : "dark";
         document.documentElement.dataset.themePref = pref;
         var tc = document.querySelector('meta[name="theme-color"]');
-        if (tc) tc.setAttribute("content", isLight ? "#f4f4f5" : "#0f0f10");
+        if (tc) tc.setAttribute("content", isLight ? "#f4f2f8" : "#090112");
       } catch (e) {}
     })();
   </script>
   <style>
+    @font-face {
+      font-family: "Inter";
+      font-style: normal;
+      font-weight: 400 600;
+      font-display: swap;
+      src: url("./assets/fonts/inter-latin.woff2") format("woff2");
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+    @font-face {
+      font-family: "JetBrains Mono";
+      font-style: normal;
+      font-weight: 400 600;
+      font-display: swap;
+      src: url("./assets/fonts/jetbrains-mono-latin.woff2") format("woff2");
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+
     :root {
-      color-scheme: dark;
-      --bg-deep: #0f0f10;
-      --bg: #141415;
-      --surface: #19191b;
-      --surface-2: #232325;
-      --surface-3: #2c2c2f;
-      --well: #0a0a0b;
-      --border: rgba(237, 237, 237, 0.08);
-      --border-strong: rgba(237, 237, 237, 0.14);
-      --text: #ededed;
-      --text-2: #a1a1a6;
-      --text-3: #85858b;
-      --roku: #662d91;
-      --roku-hi: #7c3fa8;
-      --roku-deep: #4c206e;
-      --roku-fg: #d8b4fe;
-      --roku-bg: rgba(102, 45, 145, 0.22);
-      --roku-bd: rgba(216, 180, 254, 0.28);
-      --ok-fg: #4cc38a;
-      --ok-bg: rgba(76, 195, 138, 0.12);
-      --ok-bd: rgba(76, 195, 138, 0.30);
-      --warn-fg: #e5a00d;
-      --warn-bg: rgba(229, 160, 13, 0.12);
-      --warn-bd: rgba(229, 160, 13, 0.30);
-      --err-fg: #e5484d;
-      --err-bg: rgba(229, 72, 77, 0.12);
-      --err-bd: rgba(229, 72, 77, 0.30);
-      --key-bg: linear-gradient(180deg, #26262a 0%, #1c1c1f 100%);
-      --key-bg-hover: linear-gradient(180deg, #2e2e33 0%, #232327 100%);
-      --key-bg-press: linear-gradient(180deg, #141416 0%, #1c1c1f 100%);
-      --key-border: rgba(255, 255, 255, 0.06);
-      --key-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 3px 0 #0a0a0b, 0 4px 8px rgba(0, 0, 0, 0.32);
-      --key-shadow-press: inset 0 3px 7px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(237, 237, 237, 0.18), 0 0 10px rgba(237, 237, 237, 0.10);
-      --danger-bg: linear-gradient(180deg, rgba(229, 72, 77, 0.30) 0%, rgba(153, 27, 27, 0.26) 100%);
-      --danger-bg-hover: linear-gradient(180deg, rgba(229, 72, 77, 0.40) 0%, rgba(153, 27, 27, 0.34) 100%);
-      --danger-fg: #fecaca;
-      --danger-lip: #240c0d;
-      --ease: cubic-bezier(0.22, 1, 0.36, 1);
-      --radius-sm: 6px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       --radius: 8px;
-      --radius-lg: 12px;
+      --radius-sm: 6px;
+      --radius-xs: 4px;
+      --radius-lg: 8px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --dur-fast: 150ms;
+      --dur-med: 220ms;
+      --bg-body: #090112;
+      --bg-card: #120820;
+      --bg-input: #0d0418;
+      --bg-hover: rgba(124, 58, 237, 0.18);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-focus: rgba(196, 152, 255, 0.42);
+      --text-heading: #faf7ff;
+      --text-main: #e2daf0;
+      --text-muted: #9e8fb8;
+      --accent: #34d399;
+      --primary: #7c3aed;
+      --primary-text: #ffffff;
+      --primary-hover: #8b4ff5;
+      --badge-bg: rgba(255, 255, 255, 0.08);
+      --danger: #e5484d;
+      --warning: #f59e0b;
+      --roku: #6b21c8;
+      --roku-hi: #8034e0;
+      --roku-fg: #c99dff;
+      --roku-bg: rgba(116, 40, 208, 0.24);
+      --roku-bd: rgba(216, 180, 254, 0.34);
+      --remote-key-bg: rgba(58, 44, 78, 0.68);
+      --remote-key-hover: rgba(78, 60, 104, 0.84);
+      --remote-key-press: rgba(102, 74, 140, 0.94);
+      --remote-key-bd: rgba(255, 255, 255, 0.10);
+      --ok-fg: #2ee56e;
+      --ok-bg: rgba(46, 229, 110, 0.12);
+      --ok-bd: rgba(46, 229, 110, 0.30);
+      --warn-fg: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --warn-bd: rgba(245, 158, 11, 0.30);
+      --err-fg: #f05265;
+      --err-bg: rgba(240, 82, 101, 0.12);
+      --err-bd: rgba(240, 82, 101, 0.30);
       --drawer-w: 440px;
-      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
-      --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+      --bg-deep: var(--bg-body);
+      --bg: var(--bg-body);
+      --surface: var(--bg-card);
+      --surface-2: var(--bg-hover);
+      --surface-3: rgba(255, 255, 255, 0.16);
+      --well: var(--bg-input);
+      --border-strong: var(--border-focus);
+      --text: var(--text-heading);
+      --text-2: var(--text-main);
+      --text-3: var(--text-muted);
+      color-scheme: dark;
     }
 
     :root[data-theme="light"] {
-      color-scheme: light;
-      --bg-deep: #f4f4f5;
-      --bg: #fafafa;
-      --surface: #ffffff;
-      --surface-2: #f4f4f5;
-      --surface-3: #e4e4e7;
-      --well: #e9e9ec;
-      --border: rgba(23, 23, 23, 0.08);
-      --border-strong: rgba(23, 23, 23, 0.14);
-      --text: #171717;
-      --text-2: #525252;
-      --text-3: #737373;
-      --roku: #662d91;
-      --roku-hi: #7c3fa8;
-      --roku-deep: #4c206e;
-      --roku-fg: #662d91;
-      --roku-bg: rgba(102, 45, 145, 0.10);
-      --roku-bd: rgba(102, 45, 145, 0.28);
+      --bg-body: #f5f2fa;
+      --bg-card: #ffffff;
+      --bg-input: #f8f6fc;
+      --bg-hover: #ece5f7;
+      --border: #e1d8ee;
+      --border-focus: #a78bfa;
+      --text-heading: #160926;
+      --text-main: #2e1a47;
+      --text-muted: #6f5d88;
+      --accent: #16a34a;
+      --primary: #6b21c8;
+      --primary-text: #ffffff;
+      --primary-hover: #5b18b0;
+      --badge-bg: #ece5f7;
+      --danger: #dc2626;
+      --warning: #b45309;
+      --roku-fg: #6b21c8;
+      --roku-bg: rgba(107, 33, 200, 0.10);
+      --roku-bd: rgba(107, 33, 200, 0.28);
+      --remote-key-bg: rgba(107, 33, 200, 0.08);
+      --remote-key-hover: rgba(107, 33, 200, 0.14);
+      --remote-key-press: rgba(107, 33, 200, 0.22);
+      --remote-key-bd: rgba(107, 33, 200, 0.16);
       --ok-fg: #15803d;
       --ok-bg: rgba(22, 163, 74, 0.10);
       --ok-bd: rgba(22, 163, 74, 0.28);
@@ -95,1982 +132,1193 @@
       --err-fg: #dc2626;
       --err-bg: rgba(220, 38, 38, 0.09);
       --err-bd: rgba(220, 38, 38, 0.26);
-      --key-bg: linear-gradient(180deg, #ffffff 0%, #f4f4f5 100%);
-      --key-bg-hover: linear-gradient(180deg, #ffffff 0%, #ededf0 100%);
-      --key-bg-press: linear-gradient(180deg, #e4e4e7 0%, #ededf0 100%);
-      --key-border: rgba(23, 23, 23, 0.10);
-      --key-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 0 rgba(23, 23, 23, 0.12), 0 3px 6px rgba(23, 23, 23, 0.06);
-      --key-shadow-press: inset 0 2px 5px rgba(23, 23, 23, 0.18), 0 0 0 1px rgba(102, 45, 145, 0.24);
-      --danger-bg: linear-gradient(180deg, rgba(220, 38, 38, 0.12) 0%, rgba(220, 38, 38, 0.08) 100%);
-      --danger-bg-hover: linear-gradient(180deg, rgba(220, 38, 38, 0.18) 0%, rgba(220, 38, 38, 0.12) 100%);
-      --danger-fg: #b91c1c;
-      --danger-lip: rgba(185, 28, 28, 0.20);
+      --surface-3: #d8cceb;
+      color-scheme: light;
     }
 
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     html, body {
-      margin: 0;
-      padding: 0;
-      background: var(--bg-deep);
-      color: var(--text);
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
       font-family: var(--font-sans);
       font-size: 14px;
       line-height: 1.45;
+      background: var(--bg-card);
+      color: var(--text-main);
       -webkit-font-smoothing: antialiased;
       -webkit-tap-highlight-color: transparent;
-      min-height: 100dvh;
-      width: 100%;
-      max-width: 100%;
-      overflow-x: hidden;
     }
 
-    button, input, select {
-      font-family: inherit;
-      color: inherit;
+    button, input, select { font-family: inherit; color: inherit; }
+
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
     }
+    .hidden { display: none !important; }
+
+    .skip-link {
+      position: absolute; top: 8px; left: 8px; z-index: 3000;
+      padding: 8px 12px; border-radius: var(--radius-sm);
+      background: var(--primary); color: var(--primary-text);
+      font-size: 13px; font-weight: 600; transform: translateY(-200%);
+    }
+    .skip-link:focus { transform: translateY(0); }
 
     svg.icon {
-      width: 16px;
-      height: 16px;
-      stroke: currentColor;
-      fill: none;
-      stroke-width: 1.5;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      flex-shrink: 0;
+      width: 16px; height: 16px; stroke: currentColor; fill: none;
+      stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0;
     }
 
-    /* Top App Bar */
+    button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible {
+      outline: 2px solid var(--accent); outline-offset: 2px;
+    }
+
     .app-shell {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-      height: 100dvh;
-      background: var(--bg);
-      overflow: hidden;
-      transition: margin-right 240ms var(--ease);
+      display: flex; flex-direction: column;
+      width: 100vw; height: 100vh; height: 100dvh;
+      overflow: hidden; background: var(--bg-body);
+      transition: margin-right var(--dur-med) var(--ease);
     }
 
-    header {
-      flex-shrink: 0;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: var(--bg-deep);
-      border-bottom: 1px solid var(--border);
+    header.nav-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; min-height: 52px; padding: 0 16px;
+      background: var(--bg-card); border-bottom: 1px solid var(--border);
+      flex-shrink: 0; z-index: 20;
       padding-top: env(safe-area-inset-top, 0px);
     }
 
-    .header-inner {
-      width: 100%;
-      max-width: none;
-      margin: 0;
-      padding: 0 max(20px, env(safe-area-inset-right, 0px)) 0 max(20px, env(safe-area-inset-left, 0px));
-      min-height: 56px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
+    .nav-left, .nav-right, .header-actions {
+      display: flex; align-items: center; gap: 8px; min-width: 0;
     }
+    .nav-left { flex: 1; }
 
     .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-      flex: 1;
+      display: flex; align-items: center; gap: 8px; min-width: 0;
     }
-
-    .brand-spacer { flex: 1; }
-
-    .theme-btn {
-      flex-shrink: 0;
+    .brand-title {
+      font-size: 15px; font-weight: 600; color: var(--text-heading);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
+    .brand-spacer { display: none; }
 
     .status-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--text-3);
-      flex-shrink: 0;
-      transition: background-color 160ms var(--ease);
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--text-muted); flex-shrink: 0;
     }
-
     .status-dot.online { background: var(--ok-fg); }
     .status-dot.offline { background: var(--err-fg); }
 
-    .brand-title {
-      font-size: 16px;
-      font-weight: 500;
-      line-height: 1;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
     .badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      height: 24px;
-      padding: 0 8px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text-2);
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 400;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
+      display: inline-flex; align-items: center; justify-content: center;
+      height: 22px; padding: 0 7px; border-radius: var(--radius-xs);
+      border: 1px solid var(--border); background: var(--badge-bg);
+      color: var(--text-muted); font-family: var(--font-mono);
+      font-size: 11px; font-weight: 500; white-space: nowrap;
     }
-
-    .badge.ok {
-      color: var(--ok-fg);
-      background: var(--ok-bg);
-      border-color: var(--ok-bd);
-    }
-
-    .badge.err {
-      color: var(--err-fg);
-      background: var(--err-bg);
-      border-color: var(--err-bd);
-    }
-
-    .badge.warn {
-      color: var(--warn-fg);
-      background: var(--warn-bg);
-      border-color: var(--warn-bd);
-    }
-
-    .badge.roku {
-      color: var(--roku-fg);
-      background: var(--roku-bg);
-      border-color: var(--roku-bd);
-    }
+    .badge.ok { color: var(--ok-fg); background: var(--ok-bg); border-color: var(--ok-bd); }
+    .badge.err { color: var(--err-fg); background: var(--err-bg); border-color: var(--err-bd); }
+    .badge.warn { color: var(--warn-fg); background: var(--warn-bg); border-color: var(--warn-bd); }
+    .badge.roku { color: var(--roku-fg); background: var(--roku-bg); border-color: var(--roku-bd); }
 
     .meta-count {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-variant-numeric: tabular-nums;
-      color: var(--text-3);
-      white-space: nowrap;
+      font-family: var(--font-mono); font-size: 12px;
+      font-variant-numeric: tabular-nums; color: var(--text-muted); white-space: nowrap;
     }
 
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
+    .icon-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 32px; height: 32px; background: transparent;
+      border: 1px solid var(--border); border-radius: var(--radius);
+      color: var(--text-main); cursor: pointer; flex-shrink: 0;
+      transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
     }
+    .icon-btn:hover { background: var(--bg-hover); border-color: var(--border-focus); color: var(--text-heading); }
+    .icon-btn-sm { width: 28px; height: 28px; border-radius: var(--radius-sm); }
 
-    .tv-select {
-      height: 32px;
-      padding: 0 28px 0 12px;
-      border-radius: var(--radius);
-      border: 1px solid var(--border-strong);
-      background: var(--surface-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a1a1a6' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 8px center;
-      color: var(--text);
-      font-size: 13px;
-      font-weight: 400;
-      appearance: none;
-      -webkit-appearance: none;
-      cursor: pointer;
-      outline: none;
-      max-width: 200px;
-      display: none;
-      transition: border-color 140ms var(--ease);
+    .control-btn, .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      height: 32px; padding: 0 10px; background: var(--bg-input);
+      border: 1px solid var(--border); border-radius: var(--radius);
+      color: var(--text-main); font-size: 13px; font-weight: 500;
+      cursor: pointer; white-space: nowrap;
+      transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
     }
+    .control-btn:hover, .btn:hover { background: var(--bg-hover); border-color: var(--border-focus); color: var(--text-heading); }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: var(--primary-text); font-weight: 600; }
+    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); color: var(--primary-text); }
+    .btn-selected { background: var(--bg-hover); border-color: var(--border-focus); color: var(--text-heading); }
+    .btn-ghost { background: transparent; border-color: transparent; color: var(--text-muted); }
+    .btn-ghost:hover { background: var(--bg-hover); color: var(--text-heading); border-color: transparent; }
+    .btn-icon { width: 32px; padding: 0; }
+    .btn-sm { height: 32px; padding: 0 10px; font-size: 12px; }
+    .btn-sm.btn-icon { width: 32px; padding: 0; }
 
-    .tv-select:hover { border-color: rgba(237, 237, 237, 0.24); }
-    .tv-select:focus-visible { outline: 2px solid var(--roku-fg); outline-offset: 2px; }
+    .select-input, .tv-select {
+      height: 32px; padding: 0 28px 0 10px;
+      background-color: var(--bg-input); border: 1px solid var(--border);
+      border-radius: var(--radius); color: var(--text-heading);
+      font-family: var(--font-mono); font-size: 12px; font-weight: 500;
+      cursor: pointer; appearance: none; -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 8px center;
+      max-width: 200px; display: none;
+    }
+    .tv-select:hover { border-color: var(--border-focus); }
 
     .ip-group {
-      display: flex;
-      align-items: stretch;
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius);
-      overflow: hidden;
-      background: var(--surface);
-      height: 32px;
+      display: flex; align-items: stretch; height: 32px;
+      border: 1px solid var(--border); border-radius: var(--radius);
+      overflow: hidden; background: var(--bg-input);
     }
-
     .ip-group input {
-      background: transparent;
-      border: none;
-      outline: none;
-      padding: 0 12px;
-      font-size: 13px;
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-      width: 140px;
-      color: var(--text);
+      background: transparent; border: none; outline: none;
+      padding: 0 10px; font-size: 12px; font-family: var(--font-mono);
+      width: 140px; color: var(--text-heading);
+    }
+    .ip-group input::placeholder { color: var(--text-muted); }
+    .ip-group .btn { border: none; border-left: 1px solid var(--border); border-radius: 0; height: 100%; }
+
+    .view-mode-switch {
+      display: none; align-items: center; height: 32px; padding: 2px;
+      border: 1px solid var(--border); border-radius: var(--radius);
+      background: var(--bg-input);
+    }
+    .view-mode-btn {
+      height: 26px; padding: 0 10px; border: none; border-radius: var(--radius-sm);
+      background: transparent; color: var(--text-muted); font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .view-mode-btn.active { background: var(--bg-hover); color: var(--text-heading); font-weight: 600; }
+
+    .nav-right, #discoverBtnMobile { display: none; }
+    .nav-more-wrap { position: relative; display: none; }
+    .nav-more-menu {
+      position: absolute; top: calc(100% + 6px); right: 0; min-width: 196px;
+      padding: 6px; background: var(--bg-card); border: 1px solid var(--border-focus);
+      border-radius: var(--radius); box-shadow: 0 10px 28px rgba(0,0,0,0.35);
+      z-index: 80; display: flex; flex-direction: column; gap: 2px;
+    }
+    .nav-more-item {
+      display: flex; align-items: center; gap: 10px; width: 100%;
+      padding: 8px 10px; border: none; border-radius: var(--radius-sm);
+      background: transparent; color: var(--text-main); font-size: 13px;
+      text-align: left; cursor: pointer;
+    }
+    .nav-more-item:hover { background: var(--bg-hover); color: var(--text-heading); }
+
+    html[data-theme="dark"] .icon-moon { display: none; }
+    html[data-theme="light"] .icon-sun { display: none; }
+    html[data-theme-pref="auto"] .icon-sun,
+    html[data-theme-pref="auto"] .icon-moon { display: none; }
+    html[data-theme-pref="auto"] .icon-auto { display: block; }
+    html[data-theme-pref="dark"] .icon-auto,
+    html[data-theme-pref="light"] .icon-auto { display: none; }
+
+    .btn-group, .sub-tab-nav {
+      display: inline-flex; align-items: center; gap: 2px;
+      background: var(--bg-input); border: 1px solid var(--border);
+      padding: 2px; border-radius: var(--radius);
+    }
+    .btn-group button, .sub-tab-btn {
+      border: none; border-radius: var(--radius-sm); background: transparent;
+      color: var(--text-muted); height: 26px; padding: 0 10px;
+      font-size: 12px; font-weight: 500; cursor: pointer; white-space: nowrap;
+    }
+    .btn-group button.active, .sub-tab-btn.active {
+      background: var(--bg-hover); color: var(--text-heading); font-weight: 600;
     }
 
-    .ip-group input::placeholder { color: var(--text-3); }
-
-    .ip-group .btn {
-      border: none;
-      border-left: 1px solid var(--border-strong);
-      border-radius: 0;
-      height: 100%;
-    }
-
-    /* Buttons & Segmented Controls */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      height: 32px;
-      padding: 0 12px;
-      border-radius: var(--radius);
-      border: 1px solid var(--border-strong);
-      background: var(--surface-2);
-      color: var(--text);
-      font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
-      user-select: none;
-      white-space: nowrap;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-      transition: background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease), transform 120ms var(--ease);
-    }
-
-    .btn:hover { background: var(--surface-3); border-color: rgba(237, 237, 237, 0.22); }
-    .btn:active { transform: scale(0.98); }
-    .btn:focus-visible { outline: 2px solid var(--roku-fg); outline-offset: 2px; }
-
-    .btn-primary {
-      background: var(--text);
-      border-color: var(--text);
-      color: var(--bg);
-      box-shadow: none;
-    }
-
-    .btn-primary:hover { background: #d6d6d8; border-color: #d6d6d8; }
-
-    .btn-selected {
-      background: var(--surface-3);
-      border-color: rgba(237, 237, 237, 0.24);
-      color: var(--text);
-    }
-
-    .btn-ghost {
-      background: transparent;
-      border-color: transparent;
-      color: var(--text-2);
-      box-shadow: none;
-    }
-
-    .btn-ghost:hover { background: var(--surface-2); color: var(--text); border-color: transparent; }
-
-    .btn-icon { width: 32px; padding: 0; }
-    .btn-sm { height: 28px; padding: 0 10px; font-size: 12px; gap: 6px; }
-    .btn-sm.btn-icon { width: 28px; padding: 0; }
-
-    .btn-group {
-      display: inline-flex;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 2px;
-      gap: 2px;
-      background: var(--bg-deep);
-    }
-
-    .btn-group button {
-      border: none;
-      border-radius: var(--radius-sm);
-      background: transparent;
-      color: var(--text-2);
-      height: 26px;
-      padding: 0 10px;
-      font-size: 12px;
-      font-weight: 500;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background-color 140ms var(--ease), color 140ms var(--ease);
-    }
-
-    .btn-group button:hover { color: var(--text); background: rgba(237, 237, 237, 0.05); }
-    .btn-group button.active {
-      background: var(--surface-2);
-      color: var(--text);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    }
-
-    /* Main Workspace Grid — fills full viewport with zero page scroll */
     main {
-      flex: 1;
-      min-height: 0;
-      width: 100%;
-      max-width: none;
-      margin: 0;
-      padding: 16px max(20px, env(safe-area-inset-right, 0px)) 16px max(20px, env(safe-area-inset-left, 0px));
-      display: grid;
-      grid-template-columns: 340px minmax(0, 1fr);
-      gap: 16px;
-      align-items: stretch;
-      touch-action: pan-y;
-      overflow: hidden;
+      flex: 1; min-height: 0; width: 100%;
+      padding: 16px; display: grid;
+      grid-template-columns: 360px minmax(0, 1fr);
+      gap: 16px; overflow: hidden;
     }
 
+    .remote-card, .right-col, .apps-card { min-width: 0; min-height: 0; }
     .remote-card {
-      display: flex;
-      flex-direction: column;
-      width: 100%;
-      min-width: 0;
-      height: 100%;
-      min-height: 0;
+      display: flex; flex-direction: column; height: 100%;
+      border-radius: 20px;
+      background:
+        radial-gradient(ellipse 95% 46% at 50% 42%, rgba(92, 24, 168, 0.56) 0%, rgba(40, 8, 76, 0.42) 48%, transparent 80%),
+        radial-gradient(ellipse 90% 34% at 50% 94%, rgba(84, 22, 152, 0.40) 0%, transparent 72%),
+        #080010;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
     }
-
-    .right-col {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      min-width: 0;
-      min-height: 0;
-      height: 100%;
-    }
-
-    .status-card {
-      flex-shrink: 0;
-    }
-
-    .apps-card {
-      flex: 1;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .apps-card > .card-body {
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-    }
-
-    /* Mobile bottom tab bar (hidden on desktop) */
-    .mobile-tabs {
-      display: none;
-      flex-shrink: 0;
-      background: var(--bg-deep);
-      border-top: 1px solid var(--border);
-      padding: 4px max(8px, env(safe-area-inset-right, 0px)) max(4px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
-      grid-template-columns: repeat(4, 1fr);
-      gap: 4px;
-      z-index: 25;
-    }
-
-    .mtab {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      height: 50px;
-      border-radius: var(--radius);
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--text-3);
-      font-size: 11px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: background-color 120ms var(--ease), color 120ms var(--ease);
-    }
-
-    .mtab svg.icon { width: 18px; height: 18px; }
-    .mtab.active {
-      background: var(--surface-2);
-      color: var(--text);
+    :root[data-theme="light"] .remote-card {
+      background:
+        radial-gradient(ellipse 95% 46% at 50% 42%, rgba(124, 58, 237, 0.16) 0%, rgba(196, 181, 253, 0.12) 50%, transparent 82%),
+        #f8f5fc;
       border-color: var(--border);
+      box-shadow: 0 12px 32px rgba(46, 26, 71, 0.10);
     }
-
-    @media (max-width: 900px) {
-      .drawer-rail { display: none !important; }
-      #openDrawerBtn { display: none; }
-      .mobile-tabs { display: grid; }
-
-      .header-inner {
-        min-height: 48px;
-        padding: 8px max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px));
-        flex-wrap: wrap;
-        gap: 8px;
-      }
-      .brand {
-        width: 100%;
-        justify-content: flex-start;
-      }
-      .header-actions {
-        display: none;
-        width: 100%;
-        flex-wrap: wrap;
-        gap: 8px;
-      }
-      body[data-mtab="status"] .header-actions {
-        display: flex;
-      }
-      .tv-select {
-        flex: 1 1 160px;
-        max-width: none;
-      }
-      .ip-group {
-        flex: 1 1 180px;
-      }
-      .ip-group input {
-        width: 100%;
-        min-width: 0;
-        font-size: 16px;
-      }
-
-      main {
-        display: flex;
-        flex-direction: column;
-        padding: 8px max(10px, env(safe-area-inset-right, 0px)) 8px max(10px, env(safe-area-inset-left, 0px));
-        gap: 0;
-      }
-
-      /* Remote tab: full-height fit with zero scrolling */
-      body[data-mtab="remote"] .right-col { display: none; }
-      body[data-mtab="remote"] .remote-card { display: flex; flex: 1; height: 100%; width: 100%; }
-      body[data-mtab="remote"] .remote-card > .card-hdr { display: none; }
-
-      /* Apps tab */
-      body[data-mtab="apps"] .remote-card { display: none; }
-      body[data-mtab="apps"] .status-card { display: none; }
-      body[data-mtab="apps"] .right-col { display: flex; flex: 1; width: 100%; }
-      body[data-mtab="apps"] .apps-card { display: flex; flex: 1; width: 100%; }
-
-      /* Status tab */
-      body[data-mtab="status"] .remote-card { display: none; }
-      body[data-mtab="status"] .apps-card { display: none; }
-      body[data-mtab="status"] .right-col { display: flex; flex: 1; width: 100%; overflow-y: auto; }
-      body[data-mtab="status"] .status-card { display: block; width: 100%; }
-
-      .remote-body {
-        gap: 4px;
-        padding: 6px 8px;
-        justify-content: space-between;
-      }
-      .key-group {
-        padding: 2px;
-        gap: 3px;
-      }
-      .rkey {
-        height: 36px;
-        font-size: 11px;
-        gap: 2px;
-      }
-      .rkey svg.icon {
-        width: 14px;
-        height: 14px;
-      }
-      .rkey.is-row {
-        height: 28px;
-      }
-      .dpad-well {
-        padding: 4px 0;
-        min-height: 112px;
-      }
-      .dpad {
-        max-height: 176px;
-        max-width: 176px;
-        padding: 6px;
-      }
-      .dpad-ok {
-        width: 96%;
-        height: 96%;
-        font-size: 12px;
-      }
-      .inputs-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 4px;
-      }
-      .input-key {
-        height: 28px;
-        padding: 0 6px;
-        font-size: 11px;
-        justify-content: center;
-      }
-      .input-key .ik-port {
-        display: none;
-      }
-      .sleep-group button {
-        height: 26px;
-        font-size: 11px;
-      }
-      .section-hdr {
-        margin-bottom: 2px;
-        font-size: 11px;
-      }
+    .remote-card > .card-hdr {
+      background: transparent; border-bottom: none;
+      padding: 14px 16px 6px; min-height: 0;
     }
-
-    @media (max-width: 680px) {
-      .text-input, .search-input, .tv-select { font-size: 16px; }
-      .header-actions .btn, .text-input, .ip-group { height: 40px; }
-      .apps-grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
-      .drawer {
-        width: 100vw;
-        max-width: 100vw;
-        border-left: none;
-        padding-top: env(safe-area-inset-top, 0px);
-        padding-bottom: env(safe-area-inset-bottom, 0px);
-      }
+    .remote-desktop-head {
+      display: flex; align-items: center; justify-content: space-between;
+      width: 100%; gap: 8px;
     }
-
-    @media (pointer: coarse) {
-      .rkey, .dpad-btn, .dpad-ok, .input-key, .app-tile {
-        touch-action: pan-y;
-        -webkit-touch-callout: none;
-      }
+    .remote-tv-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: transparent; border: none; color: #faf7ff;
+      font-size: 16px; font-weight: 600; cursor: pointer;
+      padding: 4px 8px; border-radius: 10px; max-width: 100%;
     }
+    .remote-tv-pill:hover { background: rgba(255, 255, 255, 0.08); }
+    :root[data-theme="light"] .remote-tv-pill { color: var(--text-heading); }
+    .remote-tv-pill .tv-pill-name {
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 180px;
+    }
+    .remote-tv-pill .chev { width: 12px; height: 12px; opacity: 0.7; }
+    .right-col { display: flex; flex-direction: column; gap: 16px; height: 100%; }
+    .status-card { flex-shrink: 0; border-radius: 14px; }
+    .apps-card { flex: 1; display: flex; flex-direction: column; border-radius: 14px; }
+    .apps-card > .card-body { flex: 1; min-height: 0; overflow-y: auto; }
 
-    /* Card Shell */
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      overflow: hidden;
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden;
     }
-
     .card-hdr {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      min-height: 44px;
-      padding: 8px 16px;
-      border-bottom: 1px solid var(--border);
-      background: var(--surface);
-      flex-wrap: wrap;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; min-height: 44px; padding: 8px 16px;
+      border-bottom: 1px solid var(--border); background: var(--bg-card);
     }
-
-    .card-title-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-
-    .card-title {
-      margin: 0;
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--text);
-      white-space: nowrap;
-    }
-
+    .card-title-wrap { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .card-title { font-size: 14px; font-weight: 600; color: var(--text-heading); white-space: nowrap; }
     .card-body { padding: 16px; }
 
-    /* KPI Strip */
     .kpi-strip {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      background: var(--bg-deep);
-      border-bottom: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      background: var(--bg-body); border-bottom: 1px solid var(--border);
     }
-
-    @media (max-width: 680px) {
-      .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-
-    .kpi {
-      padding: 12px 16px;
-      border-right: 1px solid var(--border);
-      min-width: 0;
-    }
-
+    .kpi { padding: 12px 16px; border-right: 1px solid var(--border); min-width: 0; }
     .kpi:last-child { border-right: none; }
-    .kpi-lbl {
-      font-size: 12px;
-      font-weight: 400;
-      color: var(--text-3);
-    }
+    .kpi-lbl { font-size: 12px; color: var(--text-muted); }
     .kpi-val {
-      font-size: 16px;
-      font-weight: 500;
-      color: var(--text);
-      margin-top: 4px;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      font-size: 16px; font-weight: 600; color: var(--text-heading);
+      margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .kpi-val.is-ok { color: var(--ok-fg); }
     .kpi-val.is-err { color: var(--err-fg); }
     .kpi-sub {
-      font-size: 12px;
-      color: var(--text-2);
-      margin-top: 2px;
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      font-size: 12px; color: var(--text-main); margin-top: 2px;
+      font-family: var(--font-mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
 
-    /* Remote Control Panel — matte graphite shell with recessed tactile keycaps */
     .remote-body {
-      flex: 1;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 12px;
-      background: var(--bg-deep);
-      overflow: hidden;
+      flex: 1; min-height: 0; display: flex; flex-direction: column;
+      justify-content: space-between; gap: 10px; padding: 6px 24px 18px;
+      background: transparent; overflow-y: auto;
     }
 
+    /* 4-icon borderless utility bar (Search, Find remote, Keyboard, Settings) */
+    .remote-util-row {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      align-items: center; justify-items: center;
+      padding: 4px 0 2px; flex-shrink: 0;
+    }
+    .util-icon-btn {
+      width: 44px; height: 40px; border: none; background: transparent;
+      color: #f4efff; border-radius: 12px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      user-select: none; -webkit-user-select: none;
+      transition: background-color var(--dur-fast) var(--ease), transform 80ms var(--ease), color var(--dur-fast) var(--ease);
+    }
+    .util-icon-btn svg.icon { width: 22px; height: 22px; stroke-width: 1.9; }
+    .util-icon-btn:hover { background: rgba(255, 255, 255, 0.08); }
+    .util-icon-btn.pressed, .util-icon-btn:active { transform: scale(0.92); background: rgba(255, 255, 255, 0.14); }
+    .util-icon-btn.is-armed { color: #d8b4fe; background: rgba(124, 58, 237, 0.28); }
+    :root[data-theme="light"] .util-icon-btn { color: var(--text-heading); }
+
+    /* Unified 3-column remote key rows */
     .key-group {
-      flex-shrink: 0;
-      display: grid;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-      background: var(--well);
-      padding: 4px;
-      gap: 4px;
-      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+      flex-shrink: 0; display: grid; border: none;
+      border-radius: 0; background: transparent; padding: 0; gap: 16px;
     }
-
-    .key-group-4 { grid-template-columns: repeat(4, 1fr); }
+    .key-group-4 { grid-template-columns: repeat(4, 1fr); gap: 10px; }
     .key-group-3 { grid-template-columns: repeat(3, 1fr); }
     .key-group-2 { grid-template-columns: repeat(2, 1fr); }
 
     .rkey {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      height: 44px;
-      line-height: 1.1;
-      border: 1px solid var(--key-border);
-      border-radius: var(--radius-sm);
-      background: var(--key-bg);
-      color: var(--text);
-      font-size: 12px;
-      font-weight: 500;
-      cursor: pointer;
-      user-select: none;
-      -webkit-user-select: none;
-      touch-action: pan-y;
-      box-shadow: var(--key-shadow);
-      transform: translateY(0);
-      transition: transform 65ms var(--ease), box-shadow 65ms var(--ease), background-color 80ms var(--ease), border-color 80ms var(--ease), color 80ms var(--ease);
+      display: flex; align-items: center; justify-content: center;
+      gap: 6px; height: 44px; border: 1px solid var(--remote-key-bd);
+      border-radius: 10px; background: var(--remote-key-bg);
+      color: #faf7ff; font-size: 13px; font-weight: 600;
+      letter-spacing: 0.06em;
+      cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: pan-y;
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      transition: background-color 110ms var(--ease), border-color 110ms var(--ease), transform 70ms var(--ease);
+    }
+    .rkey svg.icon { width: 20px; height: 20px; stroke-width: 2; }
+    .rkey svg.icon-solid { fill: currentColor; stroke: none; }
+    .rkey:hover { background: var(--remote-key-hover); border-color: rgba(255, 255, 255, 0.16); }
+    .rkey.pressed { transform: scale(0.95); background: var(--remote-key-press); border-color: rgba(216, 180, 254, 0.36); }
+    .rkey.is-row { flex-direction: row; gap: 6px; height: 44px; }
+    .rkey.is-roku { background: var(--roku); border-color: var(--roku-bd); color: #fff; }
+    .rkey.is-roku:hover, .rkey.is-roku.pressed { background: var(--roku-hi); border-color: var(--roku-bd); }
+    .rkey.is-armed { background: rgba(124, 58, 237, 0.36); border-color: rgba(216, 180, 254, 0.45); color: #efe4ff; }
+    .rkey.is-danger { background: var(--err-bg); border-color: var(--err-bd); color: var(--err-fg); }
+    .rkey.is-power-off { background: var(--roku-bg); border-color: var(--roku-bd); color: var(--roku-fg); }
+    :root[data-theme="light"] .rkey { color: var(--text-heading); }
+
+    .remote-face {
+      display: flex; flex-direction: column; justify-content: space-between;
+      gap: 12px; flex: 1; min-width: 0; min-height: 0;
+    }
+    .remote-grid-stack {
+      display: flex; flex-direction: column; gap: 14px; flex-shrink: 0;
     }
 
-    .rkey:hover {
-      background: var(--key-bg-hover);
-      border-color: var(--border-strong);
+    /* Borderless red power button matching official Roku app */
+    .power-key {
+      width: 40px; height: 40px; border-radius: 50%;
+      border: none; background: transparent;
+      color: #d94352; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; user-select: none; -webkit-user-select: none; flex-shrink: 0;
+      transition: background-color var(--dur-fast) var(--ease), transform 80ms var(--ease), color var(--dur-fast) var(--ease);
     }
-    .rkey.pressed {
-      transform: translateY(2.5px) scale(0.975);
-      background: var(--key-bg-press);
-      border-color: var(--border-strong);
-      box-shadow: var(--key-shadow-press);
-    }
-    .rkey:focus-visible { outline: 2px solid var(--roku-fg); outline-offset: -2px; }
+    .power-key svg.icon { width: 24px; height: 24px; stroke-width: 2; }
+    .power-key:hover { background: rgba(217, 67, 82, 0.14); }
+    .power-key.is-power-off { color: #b794f4; }
+    .power-key.is-power-off:hover { background: rgba(183, 148, 244, 0.14); }
+    .power-key.pressed, .power-key:active { transform: scale(0.92); }
+    .sleep-dialog { width: min(360px, calc(100vw - 32px)); }
+    .sleep-dialog .sleep-group { margin-top: 4px; }
 
-    .rkey.is-row {
-      flex-direction: row;
-      gap: 6px;
-      height: 36px;
-      font-size: 12px;
-    }
-
-    .rkey.is-roku {
-      background: linear-gradient(180deg, var(--roku-hi) 0%, var(--roku) 100%);
-      border-color: rgba(216, 180, 254, 0.24);
-      color: #ffffff;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 3px 0 #2e1244, 0 4px 10px rgba(0, 0, 0, 0.28);
-    }
-    .rkey.is-roku:hover { background: linear-gradient(180deg, #894ab6 0%, #71349e 100%); }
-    .rkey.is-roku.pressed {
-      background: linear-gradient(180deg, #3e1959 0%, #57257c 100%);
-      border-color: #d8b4fe;
-      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.62), 0 0 0 1px #d8b4fe, 0 0 12px rgba(168, 85, 247, 0.35);
-      color: #ffffff;
-    }
-
-    .rkey.is-danger {
-      background: var(--danger-bg);
-      border-color: var(--err-bd);
-      color: var(--danger-fg);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 2px 0 var(--danger-lip);
-    }
-    .rkey.is-danger:hover { background: var(--danger-bg-hover); }
-    .rkey.is-danger.pressed {
-      background: rgba(185, 28, 28, 0.45);
-      border-color: var(--err-fg);
-      box-shadow: inset 0 3px 7px rgba(0, 0, 0, 0.45), 0 0 0 1px var(--err-fg);
-      color: #ffffff;
-    }
-
-    /* Sculpted Roku Purple Circular D-pad with directional tilt press */
+    /* Official Roku seamless rounded purple cross D-pad */
     .dpad-well {
-      flex: 1;
-      min-height: 164px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 10px 0;
-      background: var(--well);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.22);
-      perspective: 520px;
-      overflow: hidden;
+      flex: 1; min-height: 220px; display: flex; align-items: center; justify-content: center;
+      padding: 8px 0; background: transparent; border: none;
     }
-
     .dpad {
-      position: relative;
-      height: 100%;
-      width: auto;
-      max-height: 224px;
-      max-width: 224px;
-      aspect-ratio: 1 / 1;
-      border-radius: 50%;
-      background: linear-gradient(160deg, var(--roku-hi) 0%, var(--roku) 50%, var(--roku-deep) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      display: grid;
-      grid-template-columns: 1fr 34% 1fr;
-      grid-template-rows: 1fr 34% 1fr;
-      align-items: center;
-      justify-items: center;
-      padding: 8px;
-      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.20), 0 6px 0 #2e1244, 0 12px 22px rgba(0, 0, 0, 0.52);
-      transform: translateY(0) rotateX(0deg) rotateY(0deg);
-      transition: transform 75ms var(--ease), box-shadow 75ms var(--ease);
+      position: relative; width: 228px; height: 228px;
+      display: grid; grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 1fr 1fr 1fr;
+      align-items: stretch; justify-items: stretch; background: transparent;
+      filter: drop-shadow(0 14px 32px rgba(78, 12, 168, 0.52));
+      transition: transform 90ms var(--ease);
     }
-
-    .dpad.tilt-up { transform: translateY(1px) rotateX(9deg); box-shadow: inset 0 3px 6px rgba(0,0,0,0.28), 0 5px 0 #2e1244, 0 10px 18px rgba(0,0,0,0.48); }
-    .dpad.tilt-down { transform: translateY(2px) rotateX(-9deg); box-shadow: inset 0 1px 4px rgba(0,0,0,0.25), 0 4px 0 #2e1244, 0 8px 16px rgba(0,0,0,0.48); }
-    .dpad.tilt-left { transform: translateY(1px) rotateY(-9deg); box-shadow: inset 0 2px 5px rgba(0,0,0,0.25), 0 5px 0 #2e1244, 0 10px 18px rgba(0,0,0,0.48); }
-    .dpad.tilt-right { transform: translateY(1px) rotateY(9deg); box-shadow: inset 0 2px 5px rgba(0,0,0,0.25), 0 5px 0 #2e1244, 0 10px 18px rgba(0,0,0,0.48); }
-
+    .dpad-svg {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 0;
+    }
+    .dpad.tilt-up { transform: translateY(-2px); }
+    .dpad.tilt-down { transform: translateY(2px); }
+    .dpad.tilt-left { transform: translateX(-2px); }
+    .dpad.tilt-right { transform: translateX(2px); }
     .dpad-btn {
-      width: 100%;
-      height: 100%;
-      border: 1px solid transparent;
-      background: transparent;
-      color: rgba(255, 255, 255, 0.92);
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      user-select: none;
-      -webkit-user-select: none;
-      touch-action: pan-y;
-      transition: background-color 75ms var(--ease), color 75ms var(--ease), transform 65ms var(--ease), box-shadow 75ms var(--ease), border-color 75ms var(--ease);
+      position: relative; z-index: 1;
+      width: 100%; height: 100%; border: none; background: transparent;
+      color: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer;
+      user-select: none; -webkit-user-select: none; touch-action: pan-y;
+      transition: background-color 90ms var(--ease), transform 70ms var(--ease);
     }
-
-    .dpad-btn:hover { background: rgba(255, 255, 255, 0.14); color: #ffffff; }
-    .dpad-btn.pressed {
-      transform: scale(0.90);
-      background: rgba(24, 9, 36, 0.62);
-      border-color: rgba(216, 180, 254, 0.72);
-      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.75), 0 0 12px rgba(216, 180, 254, 0.40);
-      color: #ffffff;
-    }
-    .dpad-btn:focus-visible { outline: 2px solid #ffffff; outline-offset: -2px; }
-    .dpad-btn svg.icon { width: 20px; height: 20px; stroke-width: 2; }
-
-    .dpad-up { grid-column: 2; grid-row: 1; }
-    .dpad-left { grid-column: 1; grid-row: 2; }
-    .dpad-right { grid-column: 3; grid-row: 2; }
-    .dpad-down { grid-column: 2; grid-row: 3; }
-
+    .dpad-btn svg.icon { width: 28px; height: 28px; stroke-width: 2.8; }
+    .dpad-btn:hover { background: rgba(255, 255, 255, 0.08); }
+    .dpad-btn.pressed { background: rgba(255, 255, 255, 0.20); }
+    .dpad-up { grid-column: 2; grid-row: 1; border-radius: 18px 18px 0 0; align-items: flex-start; padding-top: 18px; }
+    .dpad-left { grid-column: 1; grid-row: 2; border-radius: 18px 0 0 18px; justify-content: flex-start; padding-left: 18px; }
+    .dpad-right { grid-column: 3; grid-row: 2; border-radius: 0 18px 18px 0; justify-content: flex-end; padding-right: 18px; }
+    .dpad-down { grid-column: 2; grid-row: 3; border-radius: 0 0 18px 18px; align-items: flex-end; padding-bottom: 18px; }
     .dpad-ok {
-      grid-column: 2;
-      grid-row: 2;
-      width: 96%;
-      height: 96%;
+      position: relative; z-index: 2;
+      grid-column: 2; grid-row: 2;
+      width: 96%; height: 96%; align-self: center; justify-self: center;
       border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      background: linear-gradient(180deg, #322a3d 0%, #17131e 100%);
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      cursor: pointer;
-      user-select: none;
-      -webkit-user-select: none;
-      touch-action: pan-y;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 4px 0 #0c0912, 0 6px 12px rgba(0, 0, 0, 0.50);
-      transform: translateY(0);
-      transition: background-color 75ms var(--ease), border-color 75ms var(--ease), transform 65ms var(--ease), box-shadow 75ms var(--ease);
+      border: 1.5px solid rgba(245, 236, 255, 0.65);
+      background: linear-gradient(180deg, rgba(145, 72, 240, 0.88) 0%, rgba(104, 24, 198, 0.92) 100%);
+      color: #ffffff; font-size: 21px; font-weight: 700; letter-spacing: 0.02em;
+      cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: pan-y;
+      box-shadow: 0 4px 14px rgba(32, 4, 72, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      transition: transform 70ms var(--ease), background 90ms var(--ease);
     }
+    .dpad-ok:hover { background: linear-gradient(180deg, rgba(158, 90, 248, 0.94) 0%, rgba(118, 34, 214, 0.96) 100%); }
+    .dpad-ok.pressed { transform: scale(0.94); background: linear-gradient(180deg, rgba(112, 38, 206, 0.96) 0%, rgba(78, 16, 152, 0.98) 100%); }
 
-    .dpad-ok:hover { background: linear-gradient(180deg, #3d334b 0%, #1f1928 100%); border-color: rgba(255, 255, 255, 0.34); }
-    .dpad-ok.pressed {
-      transform: translateY(3px) scale(0.94);
-      background: linear-gradient(180deg, #100c16 0%, #1d1626 100%);
-      border-color: var(--roku-fg);
-      box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.85), 0 0 0 1px var(--roku-fg), 0 0 14px rgba(216, 180, 254, 0.45);
-      color: var(--roku-fg);
+    .remote-shortcuts {
+      display: none; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; flex-shrink: 0;
     }
-    .dpad-ok:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+    .remote-shortcuts.show { display: grid; }
+    .remote-shortcut {
+      height: 36px; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06); overflow: hidden; cursor: pointer; padding: 4px 6px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .remote-shortcut:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(216, 180, 254, 0.32); }
+    .remote-shortcut img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+    .remote-shortcut .shortcut-media { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+    .remote-shortcut .shortcut-media img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .remote-inputs { display: none; }
 
-    /* Sleep Timer Bar */
     .sleep-group {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 2px;
-      gap: 2px;
-      background: var(--well);
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 2px; gap: 2px; background: var(--bg-input);
     }
-
     .sleep-group button {
-      border: none;
-      border-radius: var(--radius-sm);
-      background: transparent;
-      color: var(--text-2);
-      height: 28px;
-      font-size: 12px;
-      font-weight: 400;
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-      cursor: pointer;
-      transition: background-color 120ms var(--ease), color 120ms var(--ease);
+      border: none; border-radius: var(--radius-sm); background: transparent;
+      color: var(--text-muted); height: 28px; font-size: 12px;
+      font-family: var(--font-mono); cursor: pointer;
     }
-
-    .sleep-group button:hover { background: var(--surface-2); color: var(--text); }
-    .sleep-group button.active { background: var(--roku-bg); color: var(--roku-fg); }
+    .sleep-group button.active { background: var(--bg-hover); color: var(--text-heading); font-weight: 600; }
 
     .section-hdr {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12px;
-      font-weight: 400;
-      color: var(--text-3);
-      margin-bottom: 4px;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12px; color: var(--text-muted); margin-bottom: 4px;
     }
-
-    .inputs-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 4px;
-    }
-
+    .inputs-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
     .input-key {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      height: 32px;
-      padding: 0 10px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 12px;
-      font-weight: 500;
-      cursor: pointer;
-      text-align: left;
-      overflow: hidden;
-      user-select: none;
-      -webkit-user-select: none;
-      touch-action: pan-y;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
-      transform: translateY(0);
-      transition: transform 100ms var(--ease), background-color 120ms var(--ease), border-color 120ms var(--ease), color 120ms var(--ease);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      height: 32px; padding: 0 10px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--bg-card); color: var(--text-heading);
+      font-size: 12px; font-weight: 500; cursor: pointer; overflow: hidden;
+      user-select: none; touch-action: pan-y;
     }
+    .input-key:hover { background: var(--bg-hover); border-color: var(--border-focus); }
+    .input-key.active { border-color: var(--roku-bd); background: var(--roku-bg); color: var(--roku-fg); }
+    .input-key .ik-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .input-key .ik-port { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
 
-    .input-key:hover { background: var(--surface-2); border-color: var(--border-strong); }
-    .input-key.pressed {
-      transform: translateY(2px) scale(0.97);
-      background: var(--well);
-      border-color: var(--roku-bd);
-      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.28), 0 0 0 1px var(--roku-bd);
-    }
-    .input-key.active {
-      border-color: var(--roku-bd);
-      background: var(--roku-bg);
-      color: var(--roku-fg);
-    }
-
-    .input-key .ik-name {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .input-key .ik-port {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--text-3);
-      flex-shrink: 0;
-    }
-
-    .input-key.active .ik-port { color: var(--roku-fg); opacity: 0.85; }
-
-    /* Now Playing Bar */
-    .now-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .now-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-    }
-
+    .now-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .now-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
     .app-thumb {
-      width: 56px;
-      height: 44px;
-      border-radius: var(--radius);
-      background: var(--bg-deep);
-      border: 1px solid var(--border);
-      overflow: hidden;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--text-3);
+      width: 56px; height: 44px; border-radius: var(--radius); background: var(--bg-body);
+      border: 1px solid var(--border); overflow: hidden; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; color: var(--text-muted);
     }
-
-    .app-thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .now-title {
-      font-size: 16px;
-      font-weight: 500;
-      color: var(--text);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
+    .app-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .now-title { font-size: 16px; font-weight: 600; color: var(--text-heading); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .now-sub {
-      font-size: 13px;
-      color: var(--text-2);
-      margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      font-size: 13px; color: var(--text-muted); margin-top: 2px;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+      overflow: hidden; line-height: 1.3;
     }
-
     .progress-wrap { margin-top: 16px; display: none; }
     .progress-wrap.show { display: block; }
-    .progress-track {
-      height: 4px;
-      border-radius: 2px;
-      background: var(--surface-3);
-      overflow: hidden;
-    }
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--roku-fg);
-      border-radius: 2px;
-      transition: width 400ms linear;
-    }
+    .progress-track { height: 4px; border-radius: 2px; background: var(--bg-hover); overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: var(--roku); }
     .progress-times {
-      display: flex;
-      justify-content: space-between;
-      margin-top: 6px;
-      font-size: 12px;
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-      color: var(--text-3);
+      display: flex; justify-content: space-between; margin-top: 6px;
+      font-size: 12px; font-family: var(--font-mono); color: var(--text-muted);
     }
 
-    /* Text Entry Toolbar */
-    .type-bar {
-      padding: 12px 16px;
-      border-top: 1px solid var(--border);
-      background: var(--bg-deep);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+    .search-wrap { position: relative; display: flex; align-items: center; flex: 1; min-width: 0; }
+    .search-icon { position: absolute; left: 10px; color: var(--text-muted); pointer-events: none; }
+    .text-input, .search-input {
+      width: 100%; height: 32px; padding: 0 12px;
+      background: var(--bg-input); border: 1px solid var(--border);
+      border-radius: var(--radius); color: var(--text-heading); font-size: 13px; outline: none;
     }
+    .search-input { padding-left: 32px; }
+    .text-input:hover, .text-input:focus, .search-input:hover, .search-input:focus { border-color: var(--border-focus); }
+    .text-input::placeholder, .search-input::placeholder { color: var(--text-muted); }
 
-    .type-row { display: flex; gap: 8px; align-items: center; }
-
-    .text-input {
-      flex: 1;
-      height: 32px;
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius);
-      padding: 0 12px;
-      font-size: 13px;
-      color: var(--text);
-      outline: none;
-      transition: border-color 140ms var(--ease);
-    }
-
-    .text-input::placeholder { color: var(--text-3); }
-    .text-input:focus { border-color: rgba(216, 180, 254, 0.55); }
-
-    kbd {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 20px;
-      height: 20px;
-      padding: 0 6px;
-      border-radius: 4px;
-      background: var(--surface-2);
-      border: 1px solid var(--border-strong);
-      color: var(--text-2);
-      font-family: var(--font-mono);
-      font-size: 12px;
-    }
-
-    /* Apps Toolbar & Grid */
     .apps-toolbar {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 12px 16px;
-      background: var(--bg-deep);
-      border-bottom: 1px solid var(--border);
-      flex-wrap: wrap;
+      display: flex; align-items: center; gap: 8px; padding: 12px 16px;
+      background: var(--bg-body); border-bottom: 1px solid var(--border);
     }
-
-    .search-input {
-      flex: 1 1 200px;
-      max-width: 280px;
-      height: 32px;
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius);
-      padding: 0 12px;
-      font-size: 13px;
-      color: var(--text);
-      outline: none;
-      transition: border-color 140ms var(--ease);
-    }
-
-    .search-input::placeholder { color: var(--text-3); }
-    .search-input:focus { border-color: rgba(216, 180, 254, 0.55); }
-
-    .apps-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
-      gap: 8px;
-    }
-
+    .apps-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 8px; }
     .app-tile {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-      padding: 8px;
-      border-radius: var(--radius);
-      background: var(--bg-deep);
-      border: 1px solid var(--border);
-      cursor: pointer;
-      text-align: center;
-      transition: background-color 140ms var(--ease), border-color 140ms var(--ease);
+      position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px;
+      padding: 8px; border-radius: var(--radius); background: var(--bg-body);
+      border: 1px solid var(--border); cursor: pointer; text-align: center;
     }
-
-    .app-tile:hover { background: var(--surface-2); border-color: var(--border-strong); }
+    .app-tile:hover { background: var(--bg-hover); border-color: var(--border-focus); }
     .app-tile.active { border-color: var(--roku-bd); background: var(--roku-bg); }
-
     .tile-media {
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      border-radius: 4px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--text-3);
+      width: 100%; aspect-ratio: 4 / 3; border-radius: var(--radius-xs);
+      background: var(--bg-card); border: 1px solid var(--border); overflow: hidden;
+      display: flex; align-items: center; justify-content: center; color: var(--text-muted);
     }
-
-    .tile-media img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .tile-media svg.icon { width: 20px; height: 20px; opacity: 0.7; }
-
-    .ch-badge {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      height: 100%;
-      background: var(--surface-2);
-      color: var(--text);
-      padding: 4px;
-    }
-
-    .ch-num {
-      font-family: var(--font-mono);
-      font-size: 16px;
-      font-weight: 500;
-      font-variant-numeric: tabular-nums;
-      color: var(--text);
-      line-height: 1.1;
-    }
-
-    .ch-call {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 400;
-      color: var(--roku-fg);
-      margin-top: 2px;
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .pin-live-btn {
-      flex-shrink: 0;
-      display: none;
-    }
-
-    .pin-live-btn.is-pinned {
-      color: var(--warn-fg);
-      border-color: var(--warn-bd);
-      background: var(--warn-bg);
-    }
-
-    .app-name {
-      font-size: 12px;
-      font-weight: 400;
-      color: var(--text);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 100%;
-    }
-
+    .tile-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ch-badge { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; height: 100%; }
+    .ch-num { font-family: var(--font-mono); font-size: 16px; font-weight: 600; color: var(--text-heading); }
+    .ch-call { font-family: var(--font-mono); font-size: 11px; color: var(--roku-fg); margin-top: 2px; }
+    .app-name { font-size: 12px; color: var(--text-heading); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
     .fav-btn {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      width: 24px;
-      height: 24px;
-      border-radius: 4px;
-      border: 1px solid var(--border);
-      background: rgba(15, 15, 16, 0.85);
-      color: var(--text-3);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      opacity: 0;
-      padding: 0;
-      transition: opacity 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease);
+      position: absolute; top: 12px; right: 12px; width: 24px; height: 24px;
+      border-radius: var(--radius-xs); border: 1px solid var(--border);
+      background: rgba(9, 9, 11, 0.82); color: var(--text-muted);
+      display: flex; align-items: center; justify-content: center; cursor: pointer; opacity: 0; padding: 0;
     }
-
-    .app-tile:hover .fav-btn,
-    .fav-btn.is-fav { opacity: 1; }
+    .app-tile:hover .fav-btn, .fav-btn.is-fav { opacity: 1; }
     .fav-btn.is-fav { color: var(--warn-fg); border-color: var(--warn-bd); }
     .fav-btn svg.icon { width: 12px; height: 12px; }
+    .pin-live-btn { flex-shrink: 0; display: none; }
+    .status-hdr-actions { display: flex; align-items: center; gap: 8px; }
+    .pin-live-btn.is-pinned { color: var(--warn-fg); border-color: var(--warn-bd); background: var(--warn-bg); }
+    .empty-state { grid-column: 1 / -1; padding: 32px 16px; text-align: center; color: var(--text-muted); font-size: 13px; }
 
-    .empty-state {
-      grid-column: 1 / -1;
-      padding: 32px 16px;
-      text-align: center;
-      color: var(--text-3);
-      font-size: 13px;
-    }
-
-    /* Info Table */
-    .info-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
-
-    .info-table td {
-      padding: 8px 16px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .info-table tr:last-child td { border-bottom: none; }
-    .info-table td.k {
-      width: 140px;
-      color: var(--text-3);
-      font-weight: 400;
-      font-size: 12px;
-    }
-    .info-table td.v {
-      color: var(--text);
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-variant-numeric: tabular-nums;
-      word-break: break-all;
-    }
-
+    .info-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .info-table td { padding: 8px 16px; border-bottom: 1px solid var(--border); }
+    .info-table td.k { width: 140px; color: var(--text-muted); font-size: 12px; }
+    .info-table td.v { color: var(--text-heading); font-family: var(--font-mono); font-size: 12px; word-break: break-all; }
     .share-strip {
-      padding: 12px 16px;
-      border-top: 1px solid var(--border);
-      background: var(--bg-deep);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      font-size: 12px;
-      color: var(--text-2);
+      padding: 12px 16px; border-top: 1px solid var(--border); background: var(--bg-body);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      font-size: 12px; color: var(--text-main);
     }
-
     .share-strip code {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--text);
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      padding: 4px 8px;
-      border-radius: var(--radius-sm);
+      font-family: var(--font-mono); font-size: 12px; color: var(--text-heading);
+      background: var(--bg-hover); border: 1px solid var(--border); padding: 4px 8px; border-radius: var(--radius-sm);
     }
 
-    /* Command Log Table */
-    .log-wrap {
-      max-height: 280px;
-      overflow-y: auto;
-      overflow-x: auto;
-    }
-
-    .log-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-      font-variant-numeric: tabular-nums;
-    }
-
+    .log-wrap { max-height: 280px; overflow: auto; }
+    .log-table { width: 100%; border-collapse: collapse; font-size: 12px; }
     .log-table th {
-      position: sticky;
-      top: 0;
-      z-index: 2;
-      text-align: left;
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--text-3);
-      padding: 8px 12px;
-      background: var(--bg-deep);
-      border-bottom: 1px solid var(--border-strong);
-      white-space: nowrap;
+      position: sticky; top: 0; text-align: left; font-size: 12px; font-weight: 500;
+      color: var(--text-muted); padding: 8px 12px; background: var(--bg-body); border-bottom: 1px solid var(--border);
     }
-
-    .log-table td {
-      padding: 8px 12px;
-      border-bottom: 1px solid var(--border);
-      color: var(--text);
-      vertical-align: middle;
-      white-space: nowrap;
-    }
-
-    .log-table tr:hover td { background: rgba(237, 237, 237, 0.03); }
-    .log-table td.mono { font-family: var(--font-mono); }
-    .log-table td.cmd-col {
-      font-family: var(--font-mono);
-      white-space: normal;
-      word-break: break-word;
-      max-width: 340px;
-    }
-
+    .log-table td { padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--text-heading); white-space: nowrap; }
+    .log-table td.mono, .log-table td.cmd-col { font-family: var(--font-mono); }
+    .log-table td.cmd-col { white-space: normal; word-break: break-word; max-width: 340px; }
     .log-type {
-      display: inline-flex;
-      align-items: center;
-      height: 20px;
-      padding: 0 6px;
-      border-radius: 4px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 400;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text-2);
+      display: inline-flex; align-items: center; height: 20px; padding: 0 6px;
+      border-radius: var(--radius-xs); font-family: var(--font-mono); font-size: 11px;
+      border: 1px solid var(--border); background: var(--bg-hover); color: var(--text-muted);
     }
-
     .log-type.key { color: var(--roku-fg); background: var(--roku-bg); border-color: var(--roku-bd); }
     .log-type.app { color: #93c5fd; background: rgba(59, 130, 246, 0.12); border-color: rgba(59, 130, 246, 0.28); }
     .log-type.text { color: var(--warn-fg); background: var(--warn-bg); border-color: var(--warn-bd); }
     .log-type.scan { color: var(--ok-fg); background: var(--ok-bg); border-color: var(--ok-bd); }
-
     .log-status-ok { color: var(--ok-fg); font-family: var(--font-mono); }
     .log-status-err { color: var(--err-fg); font-family: var(--font-mono); }
+    .log-check { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-muted); cursor: pointer; }
 
-    .log-check {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      color: var(--text-2);
-      cursor: pointer;
-      user-select: none;
-    }
-    .log-check input { accent-color: var(--roku-hi); cursor: pointer; }
-
-    /* Discover Modal */
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.65);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      z-index: 50;
+      position: fixed; inset: 0; background: rgba(9, 9, 11, 0.55);
+      display: none; align-items: center; justify-content: center; padding: 24px; z-index: 50;
     }
-
     .modal-backdrop.open { display: flex; }
-
     .modal {
-      width: 100%;
-      max-width: 440px;
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-lg);
-      overflow: hidden;
+      width: 100%; max-width: 440px; background: var(--bg-card);
+      border: 1px solid var(--border-focus); border-radius: var(--radius); overflow: hidden;
+      box-shadow: 0 20px 56px rgba(0,0,0,0.55);
     }
-
-    .modal-body {
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 320px;
-      overflow-y: auto;
-    }
-
+    .modal-body { padding: 16px; display: flex; flex-direction: column; gap: 8px; max-height: 320px; overflow-y: auto; }
     .device-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 12px;
-      border-radius: var(--radius);
-      background: var(--bg-deep);
-      border: 1px solid var(--border);
-      cursor: pointer;
-      text-align: left;
-      width: 100%;
-      transition: background-color 140ms var(--ease), border-color 140ms var(--ease);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px; border-radius: var(--radius); background: var(--bg-body);
+      border: 1px solid var(--border); cursor: pointer; text-align: left; width: 100%;
     }
-
-    .device-row:hover { background: var(--surface-2); border-color: var(--border-strong); }
+    .device-row:hover { background: var(--bg-hover); border-color: var(--border-focus); }
     .device-row.active { border-color: var(--roku-bd); background: var(--roku-bg); }
-    .device-name { font-size: 14px; font-weight: 500; color: var(--text); }
-    .device-sub { font-size: 12px; color: var(--text-2); font-family: var(--font-mono); margin-top: 2px; }
+    .device-name { font-size: 14px; font-weight: 600; color: var(--text-heading); }
+    .device-sub { font-size: 12px; color: var(--text-muted); font-family: var(--font-mono); margin-top: 2px; }
+    .modal-ftr { padding: 12px 16px; border-top: 1px solid var(--border); background: var(--bg-body); display: flex; justify-content: flex-end; }
+    .detail-grab { display: none; justify-content: center; padding: 8px 0 2px; }
+    .detail-grab span { width: 40px; height: 4px; border-radius: 2px; background: var(--border-focus); }
 
-    .modal-ftr {
-      padding: 12px 16px;
-      border-top: 1px solid var(--border);
-      background: var(--bg-deep);
-      display: flex;
-      justify-content: flex-end;
-    }
-
-    /* Right-edge Inspector Pull Tab */
     .drawer-rail {
-      position: fixed;
-      right: 0;
-      top: 50%;
-      transform: translateY(-50%);
-      z-index: 46;
-      width: 24px;
-      padding: 12px 0;
-      gap: 8px;
-      border-radius: var(--radius) 0 0 var(--radius);
-      border: 1px solid var(--border-strong);
-      border-right: none;
-      background: var(--surface);
-      color: var(--text-2);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: right 240ms var(--ease), width 140ms var(--ease), background-color 140ms var(--ease), color 140ms var(--ease);
+      position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 46;
+      width: 24px; padding: 12px 0; gap: 8px; border-radius: var(--radius) 0 0 var(--radius);
+      border: 1px solid var(--border); border-right: none; background: var(--bg-card);
+      color: var(--text-muted); display: flex; flex-direction: column; align-items: center; cursor: pointer;
     }
-
-    body.drawer-open .drawer-rail {
-      right: min(var(--drawer-w), 96vw);
-    }
-
-    .drawer-rail:hover {
-      width: 28px;
-      background: var(--surface-2);
-      color: var(--text);
-    }
-
-    .drawer-rail-lbl {
-      writing-mode: vertical-rl;
-      transform: rotate(180deg);
-      font-size: 12px;
-      font-weight: 500;
-      white-space: nowrap;
-      line-height: 1;
-    }
-
-    .drawer-rail svg.icon {
-      width: 14px;
-      height: 14px;
-      transition: transform 200ms var(--ease);
-    }
-
-    body.drawer-open .drawer-rail svg.icon {
-      transform: rotate(180deg);
-    }
-
-    /* Dockable Inspector Drawer */
+    body.drawer-open .drawer-rail { right: min(var(--drawer-w), 96vw); }
+    .drawer-rail-lbl { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 12px; font-weight: 500; }
     @media (min-width: 1120px) {
-      body.drawer-open .app-shell {
-        margin-right: var(--drawer-w);
-      }
-      body.drawer-open .drawer-backdrop {
-        opacity: 0;
-        pointer-events: none;
-      }
+      body.drawer-open .app-shell { margin-right: var(--drawer-w); }
+      body.drawer-open .drawer-backdrop { opacity: 0; pointer-events: none; }
     }
-
     .drawer-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 40;
-      background: rgba(0, 0, 0, 0.52);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 180ms var(--ease);
+      position: fixed; inset: 0; z-index: 40; background: rgba(9, 9, 11, 0.55);
+      opacity: 0; pointer-events: none; transition: opacity var(--dur-med) var(--ease);
     }
-
-    .drawer-backdrop.open {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
     .drawer {
-      position: fixed;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 45;
-      width: var(--drawer-w);
-      max-width: 96vw;
-      background: var(--surface);
-      border-left: 1px solid var(--border-strong);
-      display: flex;
-      flex-direction: column;
-      transform: translateX(100%);
-      transition: transform 240ms var(--ease);
+      position: fixed; top: 0; right: 0; bottom: 0; z-index: 45;
+      width: var(--drawer-w); max-width: 96vw; background: var(--bg-card);
+      border-left: 1px solid var(--border); display: flex; flex-direction: column;
+      transform: translateX(100%); transition: transform var(--dur-med) var(--ease);
     }
-
     .drawer.open { transform: translateX(0); }
-
     .drawer-hdr {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 0 16px;
-      height: 56px;
-      border-bottom: 1px solid var(--border);
-      background: var(--bg-deep);
-      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 0 16px; height: 52px; border-bottom: 1px solid var(--border); background: var(--bg-card);
     }
-
-    .drawer-tabs {
-      display: flex;
-      gap: 4px;
-      padding: 8px 16px;
-      border-bottom: 1px solid var(--border);
-      background: var(--bg-deep);
-      flex-shrink: 0;
-    }
-
+    .drawer-tabs { display: flex; gap: 4px; padding: 8px 16px; border-bottom: 1px solid var(--border); background: var(--bg-body); }
     .drawer-tab {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      height: 32px;
-      padding: 0 12px;
-      border-radius: var(--radius);
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--text-2);
-      font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: background-color 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease);
+      height: 32px; padding: 0 12px; border-radius: var(--radius); border: 1px solid transparent;
+      background: transparent; color: var(--text-muted); font-size: 13px; font-weight: 500; cursor: pointer;
     }
-
-    .drawer-tab:hover { background: var(--surface-2); color: var(--text); }
-    .drawer-tab.active {
-      background: var(--surface-2);
-      border-color: var(--border-strong);
-      color: var(--text);
-    }
-
-    .drawer-pane {
-      display: none;
-      flex: 1;
-      min-height: 0;
-      flex-direction: column;
-      overflow-y: auto;
-    }
-
+    .drawer-tab.active { background: var(--bg-hover); border-color: var(--border); color: var(--text-heading); }
+    .drawer-pane { display: none; flex: 1; min-height: 0; flex-direction: column; overflow-y: auto; }
     .drawer-pane.active { display: flex; }
-
-    .drawer .log-wrap {
-      flex: 1;
-      max-height: none;
-      overflow-y: auto;
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      border-bottom: 1px solid var(--border);
-      background: var(--bg-deep);
-    }
-
-    .stats-cell {
-      padding: 12px 16px;
-      border-right: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-    }
-
+    .drawer .log-wrap { flex: 1; max-height: none; }
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); border-bottom: 1px solid var(--border); background: var(--bg-body); }
+    .stats-cell { padding: 12px 16px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); }
     .stats-cell:nth-child(2n) { border-right: none; }
-    .stats-cell:nth-last-child(-n+2) { border-bottom: none; }
-
-    .shortcuts-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
+    .shortcuts-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .shortcuts-table td { padding: 8px 16px; border-bottom: 1px solid var(--border); }
+    .shortcuts-table td:last-child { color: var(--text-muted); text-align: right; }
+    kbd {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 20px; height: 20px; padding: 0 6px; border-radius: var(--radius-xs);
+      background: var(--bg-input); border: 1px solid var(--border-focus);
+      color: var(--text-heading); font-family: var(--font-mono); font-size: 12px;
     }
 
-    .shortcuts-table td {
-      padding: 8px 16px;
-      border-bottom: 1px solid var(--border);
+    .now-dock { display: none; }
+    .mobile-tabs { display: none; }
+    .help-dialog {
+      position: fixed; inset: 0; margin: auto; width: min(420px, calc(100vw - 32px));
+      max-height: calc(100dvh - 32px); overflow-y: auto; padding: 0;
+      border: 1px solid var(--border-focus); border-radius: var(--radius);
+      background: var(--bg-card); color: var(--text-main);
+      box-shadow: 0 20px 56px rgba(0,0,0,0.55);
     }
+    .help-dialog::backdrop { background: rgba(9, 9, 11, 0.55); }
+    .help-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+    .help-head h2 { font-size: 15px; color: var(--text-heading); }
+    .help-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
+    .help-body p { font-size: 13px; color: var(--text-main); }
+    .help-body strong { color: var(--text-heading); }
 
-    .shortcuts-table tr:last-child td { border-bottom: none; }
-    .shortcuts-table td:last-child { color: var(--text-2); text-align: right; }
-
-    /* Toast */
     #toast {
-      position: fixed;
-      bottom: max(20px, calc(12px + env(safe-area-inset-bottom, 0px)));
-      left: 50%;
-      transform: translateX(-50%) translateY(6px);
-      background: var(--surface-3);
-      border: 1px solid var(--border-strong);
-      color: var(--text);
-      padding: 8px 12px;
-      border-radius: var(--radius);
-      font-size: 13px;
-      font-weight: 400;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 160ms var(--ease), transform 160ms var(--ease);
-      z-index: 60;
-      white-space: nowrap;
+      position: fixed; bottom: max(20px, calc(12px + env(safe-area-inset-bottom, 0px)));
+      left: 50%; transform: translateX(-50%) translateY(6px);
+      background: var(--bg-hover); border: 1px solid var(--border-focus); color: var(--text-heading);
+      padding: 8px 12px; border-radius: var(--radius); font-size: 13px;
+      opacity: 0; pointer-events: none; transition: opacity 160ms var(--ease), transform 160ms var(--ease);
+      z-index: 60; white-space: nowrap;
     }
-
     #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    /* Final mobile remote fit overrides (placed after base rules for cascade) */
+    .theme-btn .icon-auto { display: none; }
+
     @media (max-width: 900px) {
-      .remote-body {
+      .drawer-rail, #openDrawerBtn, .header-actions .theme-btn { display: none !important; }
+      .header-actions { display: none; }
+      .nav-right { display: flex; }
+      #discoverBtnMobile { display: inline-flex; }
+      .nav-more-wrap { display: block; }
+      .theme-btn { display: inline-flex; }
+      header.nav-bar .theme-btn { width: 32px; height: 32px; }
+
+      header.nav-bar {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-rows: auto auto;
+        align-items: center;
+        min-height: 0;
+        padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 8px;
+        gap: 8px;
+      }
+      .nav-left { grid-column: 1; grid-row: 1; gap: 6px; }
+      .nav-right { grid-column: 2; grid-row: 1; gap: 4px; }
+      .view-mode-switch {
+        display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-column: 1 / -1; grid-row: 2; width: 100%; height: 34px; padding: 3px;
+      }
+      .view-mode-btn { height: 26px; width: 100%; }
+      .brand-title { font-size: 14px; }
+      .hide-sm-badge { display: none; }
+
+      main {
+        display: flex; flex-direction: column;
+        padding: 0; gap: 0;
+      }
+      body[data-mtab="remote"] header.nav-bar {
+        background: transparent; border-bottom: none;
+        padding: calc(6px + env(safe-area-inset-top, 0px)) 14px 4px;
         gap: 6px;
-        padding: 8px;
+      }
+      body[data-mtab="remote"] .app-shell {
+        background:
+          radial-gradient(ellipse 100% 48% at 50% 45%, rgba(92, 24, 168, 0.56) 0%, rgba(40, 8, 76, 0.40) 48%, transparent 80%),
+          radial-gradient(ellipse 95% 34% at 50% 88%, rgba(84, 22, 152, 0.36) 0%, transparent 72%),
+          #080010;
+      }
+      :root[data-theme="light"] body[data-mtab="remote"] .app-shell {
+        background:
+          radial-gradient(ellipse 100% 48% at 50% 45%, rgba(124, 58, 237, 0.16) 0%, rgba(196, 181, 253, 0.12) 50%, transparent 82%),
+          #f8f5fc;
+      }
+      body[data-mtab="remote"] .right-col { display: none; }
+      body[data-mtab="remote"] .remote-card {
+        display: flex; flex: 1; height: 100%; width: 100%;
+        border: none; border-radius: 0; background: transparent; box-shadow: none;
+      }
+      body[data-mtab="remote"] .remote-card > .card-hdr {
+        display: flex; padding: 2px 16px 6px; min-height: 0;
+      }
+      body[data-mtab="remote"] .remote-card #lastPoll { visibility: hidden; width: 38px; min-width: 38px; }
+      body[data-mtab="remote"] header.nav-bar .brand { display: none; }
+      body[data-mtab="remote"] header.nav-bar {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: calc(6px + env(safe-area-inset-top, 0px)) 14px 4px;
+        gap: 8px;
+      }
+      body[data-mtab="remote"] header.nav-bar .nav-left { flex: 0 0 auto; }
+      body[data-mtab="remote"] header.nav-bar .view-mode-switch {
+        flex: 1; max-width: 240px; height: 32px; padding: 2px;
+        background: rgba(255, 255, 255, 0.06);
+        border-color: rgba(255, 255, 255, 0.10);
+      }
+      body[data-mtab="apps"] .remote-card, body[data-mtab="apps"] .status-card { display: none; }
+      body[data-mtab="apps"] .right-col, body[data-mtab="apps"] .apps-card { display: flex; flex: 1; width: 100%; padding: 8px 10px; }
+      body[data-mtab="apps"] .apps-card { padding: 0; }
+      body[data-mtab="status"] .remote-card, body[data-mtab="status"] .apps-card { display: none; }
+      body[data-mtab="status"] .right-col { display: flex; flex: 1; width: 100%; overflow-y: auto; padding: 8px 10px; }
+      body[data-mtab="status"] .status-card { display: block; width: 100%; }
+      body[data-mtab="status"] header.nav-bar { grid-template-rows: auto auto auto; }
+      body[data-mtab="status"] .header-actions {
+        display: flex; grid-column: 1 / -1; grid-row: 3;
+        width: 100%; flex-wrap: wrap; gap: 8px;
+      }
+      body[data-mtab="status"] .tv-select { display: inline-block; flex: 1 1 160px; max-width: none; }
+      body[data-mtab="status"] .ip-group { display: flex !important; flex: 1 1 180px; }
+      body[data-mtab="status"] .ip-group input { width: 100%; min-width: 0; font-size: 16px; }
+      body[data-mtab="status"] #discoverBtn { display: inline-flex !important; }
+
+      .remote-body {
+        gap: 10px; padding: 8px 26px 14px; overflow-y: auto;
         justify-content: space-between;
       }
+      .remote-face { gap: 10px; justify-content: space-between; }
+      .remote-grid-stack { gap: 14px; }
       .key-group {
-        padding: 3px;
-        gap: 3px;
+        border: none; background: transparent; padding: 0; gap: 18px;
       }
       .rkey {
-        height: 40px;
-        font-size: 11px;
-        gap: 2px;
+        flex-direction: row; gap: 6px; height: 46px; font-size: 13px;
       }
-      .rkey svg.icon {
-        width: 15px;
-        height: 15px;
-      }
-      .rkey.is-row {
-        height: 30px;
-      }
+      .rkey.is-row { height: 46px; }
+      .rkey svg.icon { width: 22px; height: 22px; }
       .dpad-well {
-        padding: 6px 0;
-        min-height: 120px;
+        flex: 1 0 auto; min-height: 220px; padding: 6px 0;
+        border: none; background: transparent;
       }
-      .dpad {
-        max-height: 184px;
-        max-width: 184px;
-        padding: 6px;
+      .dpad { width: 240px; height: 240px; }
+      .dpad-btn svg.icon { width: 30px; height: 30px; }
+      .dpad-up { padding-top: 20px; }
+      .dpad-left { padding-left: 20px; }
+      .dpad-right { padding-right: 20px; }
+      .dpad-down { padding-bottom: 20px; }
+      .dpad-ok { font-size: 22px; }
+      .power-key { width: 38px; height: 38px; }
+      .remote-inputs { display: none; }
+      .sleep-group { padding: 3px; gap: 3px; }
+      .sleep-group button { height: 40px; font-size: 13px; }
+      .inputs-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .input-key { height: 36px; justify-content: center; font-size: 13px; }
+      .input-key .ik-port { display: none; }
+      .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .apps-grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+      .search-input, .text-input, .tv-select { font-size: 16px; height: 40px; }
+      .fav-btn { opacity: 1; }
+      body[data-mtab="apps"] .apps-card > .card-hdr {
+        padding: 8px 10px; min-height: 0;
       }
-      .dpad-ok {
-        width: 96%;
-        height: 96%;
-        font-size: 12px;
+      body[data-mtab="apps"] .apps-card .card-title-wrap { display: none; }
+      body[data-mtab="apps"] #appFilterGroup { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      body[data-mtab="apps"] #appFilterGroup button { height: 32px; padding: 0 6px; }
+      body[data-mtab="apps"] .apps-toolbar { padding: 8px 10px; }
+      body[data-mtab="status"] .status-card > .card-hdr {
+        padding: 8px 12px; min-height: 0;
       }
-      .inputs-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 4px;
+      body[data-mtab="status"] .status-card .card-title { display: none; }
+      body[data-mtab="status"] .status-card .now-row { display: none; }
+      body[data-mtab="status"] .status-card .card-body { padding: 12px; }
+      body[data-mtab="status"] .status-card .card-body:not(:has(.progress-wrap.show)) { display: none; }
+
+      .now-dock {
+        display: flex; flex-direction: column; align-items: stretch; gap: 6px;
+        flex-shrink: 0;
+        background: linear-gradient(180deg, rgba(16, 7, 28, 0.96) 0%, #090212 100%);
+        border-top: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 22px 22px 0 0;
+        padding: 8px 18px calc(10px + env(safe-area-inset-bottom, 0px));
+        cursor: pointer;
       }
-      .input-key {
-        height: 30px;
-        padding: 0 6px;
-        font-size: 11.5px;
-        justify-content: center;
+      :root[data-theme="light"] .now-dock {
+        background: var(--bg-card);
+        border-top-color: var(--border);
       }
-      .input-key .ik-port {
-        display: none;
+      .now-dock-grab {
+        align-self: center; width: 38px; height: 4px; border-radius: 2px;
+        background: rgba(255, 255, 255, 0.34); margin-bottom: 2px;
       }
-      .sleep-group button {
-        height: 28px;
-        font-size: 11px;
+      :root[data-theme="light"] .now-dock-grab { background: rgba(46, 26, 71, 0.22); }
+      .now-dock-row {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
       }
-      .section-hdr {
-        margin-bottom: 3px;
-        font-size: 11px;
+      .now-dock-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+      .now-dock .app-thumb { width: 42px; height: 34px; border-radius: 8px; }
+      .now-dock-title {
+        font-size: 18px; font-weight: 700; color: #faf7ff; line-height: 1.15;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      :root[data-theme="light"] .now-dock-title { color: var(--text-heading); }
+      .now-dock-sub {
+        font-size: 12px; color: #c49dff; line-height: 1.25; margin-top: 2px;
+        display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;
+      }
+      :root[data-theme="light"] .now-dock-sub { color: var(--roku-fg); }
+      #toast { bottom: max(84px, calc(74px + env(safe-area-inset-bottom, 0px))); }
+
+      .modal-backdrop { align-items: flex-end; padding: 0; }
+      .modal {
+        max-width: none; width: 100%; border-radius: var(--radius) var(--radius) 0 0;
+        border-left: none; border-right: none; border-bottom: none;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      .detail-grab { display: flex; }
+      .drawer {
+        top: auto; left: 0; right: 0; width: 100%; max-width: none; height: min(78dvh, 640px);
+        border-left: none; border-top: 1px solid var(--border-focus);
+        border-radius: var(--radius) var(--radius) 0 0;
+        transform: translateY(100%);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      .drawer.open { transform: translateY(0); }
+      .help-dialog { width: min(420px, calc(100vw - 20px)); }
+    }
+
+    @media (max-width: 480px) {
+      .badge.roku { display: none; }
+      .control-btn .btn-label { display: none; }
+      .control-btn { padding: 0 8px; }
+    }
+
+    @media (max-width: 360px) {
+      .remote-body { padding: 6px 16px 12px; }
+      .key-group { gap: 10px; }
+      .rkey { font-size: 12px; gap: 4px; padding: 0 4px; height: 42px; }
+      .dpad { width: 204px; height: 204px; }
+      .dpad-well { min-height: 204px; }
+    }
+
+    @media (max-width: 900px) and (max-height: 720px) {
+      .remote-body { gap: 6px; padding: 4px 18px 8px; }
+      .remote-face { gap: 6px; }
+      .remote-grid-stack { gap: 8px; }
+      .key-group { gap: 10px; }
+      .dpad-well { min-height: 164px; padding: 2px 0; }
+      .dpad { width: 170px; height: 170px; }
+      .dpad-btn svg.icon { width: 22px; height: 22px; }
+      .dpad-up { padding-top: 12px; }
+      .dpad-left { padding-left: 12px; }
+      .dpad-right { padding-right: 12px; }
+      .dpad-down { padding-bottom: 12px; }
+      .dpad-ok { font-size: 17px; }
+      .rkey, .rkey.is-row { height: 38px; }
+      .remote-shortcut { height: 30px; }
+      .sleep-group button { height: 36px; }
+    }
+
+    @media (pointer: coarse) {
+      .icon-btn, .control-btn, .btn, .select-input, .tv-select { min-height: 32px; }
+      .rkey, .side-key, .dpad-btn, .dpad-ok, .input-key, .app-tile { touch-action: pan-y; -webkit-touch-callout: none; }
+      .fav-btn { opacity: 1; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
       }
     }
   </style>
 </head>
 <body data-mtab="remote">
+  <a class="skip-link" href="#remoteMain">Skip to remote</a>
   <div class="app-shell">
-  <header>
-    <div class="header-inner">
-      <div class="brand">
-        <span id="connDot" class="status-dot"></span>
-        <span id="tvName" class="brand-title">Roku TV</span>
-        <span id="powerBadge" class="badge">Offline</span>
-        <span id="sleepBadge" class="badge roku" style="display:none;">Sleep --:--</span>
-        <span class="brand-spacer"></span>
-        <button class="btn btn-ghost btn-icon theme-btn" id="themeToggleBtn" type="button" title="Theme: Auto" aria-label="Toggle theme"></button>
+    <header class="nav-bar">
+      <div class="nav-left">
+        <button class="control-btn" id="discoverBtnMobile" type="button" title="Switch TVs on your Wi-Fi" aria-label="Switch TVs on your Wi-Fi">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="2" y="3" width="13" height="10" rx="1.5"/><path d="M6 16h5"/><rect x="9" y="9" width="13" height="10" rx="1.5"/><path d="M13 22h5"/></svg>
+          <span class="btn-label">TVs</span>
+        </button>
+        <div class="brand">
+          <span id="connDot" class="status-dot"></span>
+          <span id="tvName" class="brand-title">Roku TV</span>
+          <span id="powerBadge" class="badge">Offline</span>
+          <span id="sleepBadge" class="badge roku" style="display:none;">Sleep --:--</span>
+        </div>
       </div>
 
       <div class="header-actions">
         <select id="tvSelect" class="tv-select" aria-label="Switch TV"></select>
-        <button class="btn" id="discoverBtn" type="button" title="Find Roku TVs on your Wi-Fi">
-          <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          Find TV
+        <button class="btn" id="discoverBtn" type="button" title="Switch TVs on your Wi-Fi">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="2" y="3" width="13" height="10" rx="1.5"/><path d="M6 16h5"/><rect x="9" y="9" width="13" height="10" rx="1.5"/><path d="M13 22h5"/></svg>
+          TVs
         </button>
         <div class="ip-group">
           <input type="text" id="tvIp" placeholder="192.168.1.100" aria-label="TV IP address" />
           <button class="btn btn-primary" id="saveIpBtn" type="button">Connect</button>
         </div>
-        <button class="btn" id="openDrawerBtn" type="button" title="Open Inspector (Log, Device Info, Shortcuts)">
+        <button class="btn" id="openDrawerBtn" type="button" title="Open Inspector">
           <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
           Inspector
           <span id="drawerErrDot" class="status-dot offline" style="display:none;width:6px;height:6px;"></span>
         </button>
-      </div>
-    </div>
-  </header>
-
-  <main>
-    <!-- LEFT: Tactile Remote Card -->
-    <section class="card remote-card" aria-label="Remote control">
-      <div class="card-hdr">
-        <div class="card-title-wrap">
-          <h2 class="card-title">Remote control</h2>
-        </div>
-        <span id="lastPoll" class="meta-count">--:--:--</span>
+        <button class="icon-btn theme-btn" id="themeToggleBtn" type="button" title="Theme: Auto" aria-label="Toggle theme">
+          <svg class="icon icon-auto" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          <svg class="icon icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          <svg class="icon icon-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
       </div>
 
-      <div class="remote-body">
-        <div class="key-group key-group-3">
-          <button class="rkey is-danger" data-key="PowerOff" type="button" title="Power off">
-            <svg class="icon" viewBox="0 0 24 24"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></svg>
-            <span>Off</span>
+      <div class="nav-right">
+        <button class="icon-btn theme-btn" id="themeToggleBtnMobile" type="button" title="Theme: Auto" aria-label="Toggle theme">
+          <svg class="icon icon-auto" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          <svg class="icon icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          <svg class="icon icon-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <div class="nav-more-wrap" id="navMoreWrap">
+          <button type="button" id="moreMenuBtn" class="icon-btn" aria-label="More options" aria-expanded="false" aria-haspopup="menu">
+            <svg class="icon" viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="12" cy="5" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="12" cy="19" r="1.75"/></svg>
           </button>
-          <button class="rkey" data-key="PowerOn" type="button" title="Power on">
-            <svg class="icon" viewBox="0 0 24 24"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></svg>
-            <span>On</span>
-          </button>
-          <button class="rkey" data-key="Power" type="button" title="Toggle power">
-            <svg class="icon" viewBox="0 0 24 24"><path d="M7 16V4m0 0L3 8m4-4 4 4"/><path d="M17 8v12m0 0 4-4m-4 4-4-4"/></svg>
-            <span>Toggle</span>
-          </button>
-        </div>
-
-        <div class="key-group key-group-3">
-          <button class="rkey" data-key="Back" type="button" title="Back (Esc)">
-            <svg class="icon" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
-            <span>Back</span>
-          </button>
-          <button class="rkey is-roku" data-key="Home" type="button" title="Home (H)">
-            <svg class="icon" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-            <span>Home</span>
-          </button>
-          <button class="rkey" data-key="Info" type="button" title="Options / Info (I)">
-            <svg class="icon" viewBox="0 0 24 24"><path d="M12 2v20"/><path d="m17 5-5 7-5-7"/><path d="m17 19-5-7-5 7"/></svg>
-            <span>Info</span>
-          </button>
-        </div>
-
-        <div class="dpad-well">
-          <div class="dpad" role="group" aria-label="Directional pad">
-            <button class="dpad-btn dpad-up" data-key="Up" data-repeat="1" type="button" aria-label="Up">
-              <svg class="icon" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg>
-            </button>
-            <button class="dpad-btn dpad-left" data-key="Left" data-repeat="1" type="button" aria-label="Left">
-              <svg class="icon" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
-            </button>
-            <button class="dpad-ok" data-key="Select" type="button" aria-label="OK">OK</button>
-            <button class="dpad-btn dpad-right" data-key="Right" data-repeat="1" type="button" aria-label="Right">
-              <svg class="icon" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
-            </button>
-            <button class="dpad-btn dpad-down" data-key="Down" data-repeat="1" type="button" aria-label="Down">
-              <svg class="icon" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
-            </button>
-          </div>
-        </div>
-
-        <div class="key-group key-group-4">
-          <button class="rkey" data-key="InstantReplay" type="button" title="Instant replay (R)">
-            <svg class="icon" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
-            <span>Replay</span>
-          </button>
-          <button class="rkey" data-key="Search" type="button" title="Search">
-            <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <span>Search</span>
-          </button>
-          <button class="rkey" id="keyboardBtn" type="button" title="Keyboard (type text on TV)">
-            <svg class="icon" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/></svg>
-            <span>Keys</span>
-          </button>
-          <button class="rkey" data-key="FindRemote" type="button" title="Ping physical remote">
-            <svg class="icon" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-            <span>Beep</span>
-          </button>
-        </div>
-
-        <div class="key-group key-group-3">
-          <button class="rkey" data-key="Rev" type="button" title="Rewind">
-            <svg class="icon" viewBox="0 0 24 24"><polygon points="11 19 2 12 11 5 11 19"/><polygon points="22 19 13 12 22 5 22 19"/></svg>
-            <span>Rev</span>
-          </button>
-          <button class="rkey is-roku" data-key="Play" type="button" title="Play / Pause (Space)">
-            <svg class="icon" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-            <span>Play</span>
-          </button>
-          <button class="rkey" data-key="Fwd" type="button" title="Fast forward">
-            <svg class="icon" viewBox="0 0 24 24"><polygon points="13 19 22 12 13 5 13 19"/><polygon points="2 19 11 12 2 5 2 19"/></svg>
-            <span>Fwd</span>
-          </button>
-        </div>
-
-        <div class="key-group key-group-3">
-          <button class="rkey" data-key="VolumeDown" data-repeat="1" type="button" title="Volume down (-)">
-            <svg class="icon" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-            <span>Vol -</span>
-          </button>
-          <button class="rkey" data-key="VolumeMute" type="button" title="Mute (M)">
-            <svg class="icon" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
-            <span>Mute</span>
-          </button>
-          <button class="rkey" data-key="VolumeUp" data-repeat="1" type="button" title="Volume up (=)">
-            <svg class="icon" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-            <span>Vol +</span>
-          </button>
-        </div>
-
-        <div class="key-group key-group-2">
-          <button class="rkey is-row" data-key="ChannelDown" type="button">
-            <svg class="icon" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
-            <span>Ch -</span>
-          </button>
-          <button class="rkey is-row" data-key="ChannelUp" type="button">
-            <svg class="icon" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg>
-            <span>Ch +</span>
-          </button>
-        </div>
-
-        <div>
-          <div class="section-hdr"><span>Inputs</span></div>
-          <div id="inputsGrid" class="inputs-grid">
-            <button class="input-key" data-key="InputHDMI1" type="button"><span class="ik-name">HDMI 1</span><span class="ik-port">HDMI1</span></button>
-            <button class="input-key" data-key="InputHDMI2" type="button"><span class="ik-name">HDMI 2</span><span class="ik-port">HDMI2</span></button>
-            <button class="input-key" data-key="InputHDMI3" type="button"><span class="ik-name">HDMI 3</span><span class="ik-port">HDMI3</span></button>
-            <button class="input-key" data-key="InputHDMI4" type="button"><span class="ik-name">HDMI 4</span><span class="ik-port">HDMI4</span></button>
-            <button class="input-key" data-key="InputTuner" type="button"><span class="ik-name">Live TV</span><span class="ik-port">DTV</span></button>
-            <button class="input-key" data-key="InputAV1" type="button"><span class="ik-name">AV</span><span class="ik-port">AV1</span></button>
-          </div>
-        </div>
-
-        <div>
-          <div class="section-hdr">
-            <span>Sleep timer</span>
-            <span id="sleepHint" style="font-family:var(--font-mono);color:var(--roku-fg);"></span>
-          </div>
-          <div class="sleep-group" id="sleepGroup" role="group" aria-label="Sleep timer">
-            <button type="button" data-min="0" class="active">Off</button>
-            <button type="button" data-min="15">15m</button>
-            <button type="button" data-min="30">30m</button>
-            <button type="button" data-min="60">60m</button>
-            <button type="button" data-min="90">90m</button>
+          <div class="nav-more-menu hidden" id="navMoreMenu" role="menu">
+            <button type="button" class="nav-more-item" data-more="find" role="menuitem"><svg class="icon" viewBox="0 0 24 24"><rect x="2" y="3" width="13" height="10" rx="1.5"/><path d="M6 16h5"/><rect x="9" y="9" width="13" height="10" rx="1.5"/><path d="M13 22h5"/></svg><span>Switch TV</span></button>
+            <button type="button" class="nav-more-item" data-more="connect" role="menuitem"><svg class="icon" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg><span>Connect by IP</span></button>
+            <button type="button" class="nav-more-item" data-more="inspector" role="menuitem"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg><span>Inspector</span></button>
+            <button type="button" class="nav-more-item" data-more="refresh" role="menuitem"><svg class="icon" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg><span>Refresh</span></button>
+            <button type="button" class="nav-more-item" data-more="keyboard" role="menuitem"><svg class="icon" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/></svg><span>Keyboard</span></button>
+            <button type="button" class="nav-more-item" data-more="beep" role="menuitem"><svg class="icon" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>Find remote</span></button>
+            <button type="button" class="nav-more-item" data-more="help" role="menuitem"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>Help</span></button>
           </div>
         </div>
       </div>
-    </section>
 
-    <!-- RIGHT: Status KPI Strip, Apps Grid, Device Info Table -->
-    <div class="right-col">
-      <!-- Now Playing + KPI Strip + Text Input -->
-      <section class="card status-card">
+      <div class="view-mode-switch" role="tablist" aria-label="View">
+        <button type="button" class="view-mode-btn active" data-mtab="remote">Remote</button>
+        <button type="button" class="view-mode-btn" data-mtab="apps">Apps</button>
+        <button type="button" class="view-mode-btn" data-mtab="status">Status</button>
+      </div>
+    </header>
+
+    <main id="remoteMain">
+      <section class="card remote-card" aria-label="Remote control">
         <div class="card-hdr">
-          <div class="card-title-wrap">
-            <h2 class="card-title">Status &amp; playback</h2>
-            <span id="playerState" class="meta-count">Idle</span>
-          </div>
-          <button class="btn btn-sm" id="refreshAllBtn" type="button">
-            <svg class="icon" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
-            Refresh
-          </button>
-        </div>
-
-        <div class="kpi-strip">
-          <div class="kpi">
-            <div class="kpi-lbl">Power</div>
-            <div class="kpi-val" id="kpiPower">--</div>
-            <div class="kpi-sub" id="kpiIp">--</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-lbl">Active</div>
-            <div class="kpi-val" id="kpiActive">--</div>
-            <div class="kpi-sub" id="kpiType">--</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-lbl">Player</div>
-            <div class="kpi-val" id="kpiPlayer">Idle</div>
-            <div class="kpi-sub" id="kpiPos">--</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-lbl">System</div>
-            <div class="kpi-val" id="kpiModel">--</div>
-            <div class="kpi-sub" id="kpiOs">--</div>
+          <div class="remote-desktop-head">
+            <span id="lastPoll" class="meta-count" style="min-width:56px;">--:--:--</span>
+            <button type="button" class="remote-tv-pill" id="remoteTvBtn" title="Switch TV" aria-label="Switch TV">
+              <span id="connDotRemote" class="status-dot"></span>
+              <span id="tvNameRemote" class="tv-pill-name">Roku TV</span>
+              <svg class="icon chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <button class="power-key is-danger" id="powerBtn" data-key="Power" type="button" title="Power" aria-label="Power">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M12 2v9"/><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/></svg>
+            </button>
           </div>
         </div>
+        <div class="remote-body">
+          <div class="remote-face">
+            <!-- 4-icon borderless utility bar -->
+            <div class="remote-util-row" aria-label="Quick tools">
+              <button class="util-icon-btn" data-key="Search" type="button" title="Search" aria-label="Search">
+                <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.4" y2="16.4"/></svg>
+              </button>
+              <button class="util-icon-btn" data-key="FindRemote" type="button" title="Find remote" aria-label="Find remote">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><path d="M12 18v4"/><path d="M8 22h8"/></svg>
+              </button>
+              <button class="util-icon-btn" id="keyboardBtn" type="button" title="Keyboard" aria-label="Keyboard">
+                <svg class="icon" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M7 13h.01M11 13h.01M15 13h.01M8 16h8"/></svg>
+              </button>
+              <button class="util-icon-btn" id="remoteGearBtn" type="button" title="Settings &amp; Inspector" aria-label="Settings and Inspector">
+                <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              </button>
+            </div>
 
-        <div class="card-body">
-          <div class="now-row">
-            <div class="now-left">
-              <div class="app-thumb" id="nowIcon"></div>
-              <div style="min-width:0;">
-                <div class="now-title" id="nowTitle">Connecting to TV</div>
-                <div class="now-sub" id="nowSub">Make sure your Mac and Roku TV are on the same Wi-Fi</div>
+            <!-- Top 3-button nav row: Back | GUIDE | Home -->
+            <div class="key-group key-group-3">
+              <button class="rkey" data-key="Back" type="button" title="Back (Esc)" aria-label="Back">
+                <svg class="icon" viewBox="0 0 24 24"><path d="m11 18-6-6 6-6"/><path d="M19 12H6" stroke-width="2.6"/></svg>
+              </button>
+              <button class="rkey" data-key="InputTuner" type="button" title="Live TV Guide" aria-label="Guide">
+                <span>GUIDE</span>
+              </button>
+              <button class="rkey" data-key="Home" type="button" title="Home (H)" aria-label="Home">
+                <svg class="icon icon-solid" viewBox="0 0 24 24"><path d="M12 3.3 3 10.6v9.4a1.2 1.2 0 0 0 1.2 1.2h5.2v-6.2h5.2v6.2h5.2a1.2 1.2 0 0 0 1.2-1.2v-9.4L12 3.3z"/></svg>
+              </button>
+            </div>
+
+            <!-- Iconic seamless rounded Roku purple cross D-pad -->
+            <div class="dpad-well">
+              <div class="dpad" role="group" aria-label="Directional pad">
+                <svg class="dpad-svg" viewBox="0 0 240 240" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="rokuDpadGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                      <stop offset="0%" stop-color="#8738eb" />
+                      <stop offset="48%" stop-color="#6b1ec9" />
+                      <stop offset="100%" stop-color="#4e0fa0" />
+                    </linearGradient>
+                  </defs>
+                  <path d="M 94 2 H 146 Q 160 2 160 16 V 66 Q 160 80 174 80 H 224 Q 238 80 238 94 V 146 Q 238 160 224 160 H 174 Q 160 160 160 174 V 224 Q 160 238 146 238 H 94 Q 80 238 80 224 V 174 Q 80 160 66 160 H 16 Q 2 160 2 146 V 94 Q 2 80 16 80 H 66 Q 80 80 80 66 V 16 Q 80 2 94 2 Z"
+                    fill="url(#rokuDpadGrad)" stroke="rgba(220, 186, 255, 0.58)" stroke-width="2" />
+                </svg>
+                <button class="dpad-btn dpad-up" data-key="Up" data-repeat="1" type="button" aria-label="Up"><svg class="icon" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg></button>
+                <button class="dpad-btn dpad-left" data-key="Left" data-repeat="1" type="button" aria-label="Left"><svg class="icon" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+                <button class="dpad-ok" data-key="Select" type="button" aria-label="OK">OK</button>
+                <button class="dpad-btn dpad-right" data-key="Right" data-repeat="1" type="button" aria-label="Right"><svg class="icon" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+                <button class="dpad-btn dpad-down" data-key="Down" data-repeat="1" type="button" aria-label="Down"><svg class="icon" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
               </div>
             </div>
-            <button class="btn btn-sm pin-live-btn" id="pinLiveBtn" type="button" title="Pin current live channel">
-              <svg class="icon" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-              <span id="pinLiveLbl">Pin channel</span>
-            </button>
-          </div>
 
-          <div class="progress-wrap" id="progressWrap">
-            <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-            <div class="progress-times">
-              <span id="posTime">0:00</span>
-              <span id="durTime">0:00</span>
+            <!-- 3x3 bottom key grid matching official Roku mobile app -->
+            <div class="remote-grid-stack">
+              <div class="key-group key-group-3">
+                <button class="rkey" data-key="InstantReplay" type="button" title="Instant replay (R)" aria-label="Instant replay">
+                  <svg class="icon" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.8"/><path d="M4 4v4.8h4.8"/></svg>
+                </button>
+                <button class="rkey" data-key="Info" type="button" title="Options / Info (I)" aria-label="Options">
+                  <svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19" stroke-width="2.4"/><line x1="5.94" y1="8.5" x2="18.06" y2="15.5" stroke-width="2.4"/><line x1="18.06" y1="8.5" x2="5.94" y2="15.5" stroke-width="2.4"/></svg>
+                </button>
+                <button class="rkey" id="sleepBtn" type="button" title="Sleep timer" aria-label="Sleep timer" aria-haspopup="dialog">
+                  <svg class="icon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                </button>
+              </div>
+              <div class="key-group key-group-3">
+                <button class="rkey" data-key="Rev" type="button" title="Rewind" aria-label="Rewind">
+                  <svg class="icon icon-solid" viewBox="0 0 24 24"><polygon points="11 18 2 12 11 6 11 18"/><polygon points="21 18 12 12 21 6 21 18"/></svg>
+                </button>
+                <button class="rkey" data-key="Play" type="button" title="Play / Pause (Space)" aria-label="Play or pause">
+                  <svg class="icon icon-solid" viewBox="0 0 24 24"><polygon points="4 6 12.5 12 4 18 4 6"/><rect x="14.5" y="6" width="2.6" height="12" rx="0.6"/><rect x="19" y="6" width="2.6" height="12" rx="0.6"/></svg>
+                </button>
+                <button class="rkey" data-key="Fwd" type="button" title="Fast forward" aria-label="Fast forward">
+                  <svg class="icon icon-solid" viewBox="0 0 24 24"><polygon points="13 18 22 12 13 6 13 18"/><polygon points="3 18 12 12 3 6 3 18"/></svg>
+                </button>
+              </div>
+              <div class="key-group key-group-3">
+                <button class="rkey" data-key="VolumeMute" type="button" title="Mute (M)" aria-label="Mute">
+                  <svg class="icon" viewBox="0 0 24 24"><polygon points="10 6 5.5 9.5 2.5 9.5 2.5 14.5 5.5 14.5 10 18 10 6" fill="currentColor" stroke="none"/><line x1="15" y1="9" x2="21" y2="15" stroke-width="2.2"/><line x1="21" y1="9" x2="15" y2="15" stroke-width="2.2"/></svg>
+                </button>
+                <button class="rkey" data-key="VolumeDown" data-repeat="1" type="button" title="Volume down (-)" aria-label="Volume down">
+                  <svg class="icon" viewBox="0 0 24 24"><polygon points="12 6 7.5 9.5 4.5 9.5 4.5 14.5 7.5 14.5 12 18 12 6" fill="currentColor" stroke="none"/><path d="M15.5 9.2a4.5 4.5 0 0 1 0 5.6" stroke-width="2.2"/></svg>
+                </button>
+                <button class="rkey" data-key="VolumeUp" data-repeat="1" type="button" title="Volume up (=)" aria-label="Volume up">
+                  <svg class="icon" viewBox="0 0 24 24"><polygon points="10 6 5.5 9.5 2.5 9.5 2.5 14.5 5.5 14.5 10 18 10 6" fill="currentColor" stroke="none"/><path d="M14 9.5a4.2 4.2 0 0 1 0 5" stroke-width="2"/><path d="M17.2 6.8a8.2 8.2 0 0 1 0 10.4" stroke-width="2"/></svg>
+                </button>
+              </div>
+              <div class="remote-shortcuts" id="remoteShortcuts" aria-label="Pinned apps"></div>
             </div>
           </div>
-        </div>
-      </section>
-
-      <!-- Apps Card -->
-      <section class="card apps-card">
-        <div class="card-hdr">
-          <div class="card-title-wrap">
-            <h2 class="card-title">Apps &amp; inputs</h2>
-            <span id="appCount" class="meta-count">0 items</span>
-          </div>
-          <div class="btn-group" id="appFilterGroup" role="tablist" aria-label="Filter apps">
-            <button type="button" class="active" data-filter="all">All</button>
-            <button type="button" data-filter="pinned">Pinned</button>
-            <button type="button" data-filter="channels">Channels</button>
-            <button type="button" data-filter="tvin">Inputs</button>
-          </div>
-        </div>
-
-        <div class="apps-toolbar">
-          <input type="text" class="search-input" id="appSearch" placeholder="Search apps" aria-label="Filter apps" />
-        </div>
-
-        <div class="card-body">
-          <div id="appsGrid" class="apps-grid">
-            <div class="empty-state">Connect to a Roku TV to load installed apps</div>
+          <div class="remote-inputs" hidden>
+            <div class="section-hdr"><span>Inputs</span></div>
+            <div id="inputsGrid" class="inputs-grid"></div>
           </div>
         </div>
       </section>
-    </div>
-  </main>
 
-  <!-- Mobile Bottom Tab Bar (visible <= 900px) -->
-  <nav class="mobile-tabs" aria-label="Mobile navigation">
-    <button type="button" class="mtab active" data-mtab="remote">
-      <svg class="icon" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><circle cx="12" cy="9" r="3"/><circle cx="10" cy="16" r="0.8"/><circle cx="14" cy="16" r="0.8"/></svg>
-      <span>Remote</span>
-    </button>
-    <button type="button" class="mtab" data-mtab="apps">
-      <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-      <span>Apps</span>
-    </button>
-    <button type="button" class="mtab" data-mtab="status">
-      <svg class="icon" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 18v3"/></svg>
-      <span>Status</span>
-    </button>
-    <button type="button" class="mtab" id="mobileInspectorTab">
-      <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
-      <span>Inspector</span>
-    </button>
-  </nav>
+      <div class="right-col">
+        <section class="card status-card">
+          <div class="card-hdr">
+            <div class="card-title-wrap">
+              <h2 class="card-title">Status &amp; playback</h2>
+              <span id="playerState" class="meta-count">Idle</span>
+            </div>
+            <div class="status-hdr-actions">
+              <button class="btn btn-sm pin-live-btn" id="pinLiveBtn" type="button" style="display:none;">
+                <svg class="icon" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                <span id="pinLiveLbl">Pin channel</span>
+              </button>
+              <button class="btn btn-sm" id="refreshAllBtn" type="button">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+                Refresh
+              </button>
+            </div>
+          </div>
+          <div class="kpi-strip">
+            <div class="kpi"><div class="kpi-lbl">Power</div><div class="kpi-val" id="kpiPower">--</div><div class="kpi-sub" id="kpiIp">--</div></div>
+            <div class="kpi"><div class="kpi-lbl">Active</div><div class="kpi-val" id="kpiActive">--</div><div class="kpi-sub" id="kpiType">--</div></div>
+            <div class="kpi"><div class="kpi-lbl">Player</div><div class="kpi-val" id="kpiPlayer">Idle</div><div class="kpi-sub" id="kpiPos">--</div></div>
+            <div class="kpi"><div class="kpi-lbl">System</div><div class="kpi-val" id="kpiModel">--</div><div class="kpi-sub" id="kpiOs">--</div></div>
+          </div>
+          <div class="card-body">
+            <div class="now-row">
+              <div class="now-left">
+                <div class="app-thumb" id="nowIcon"></div>
+                <div style="min-width:0;">
+                  <div class="now-title" id="nowTitle">Connecting to TV</div>
+                  <div class="now-sub" id="nowSub">Make sure your Mac and Roku TV are on the same Wi-Fi</div>
+                </div>
+              </div>
+            </div>
+            <div class="progress-wrap" id="progressWrap">
+              <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+              <div class="progress-times"><span id="posTime">0:00</span><span id="durTime">0:00</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card apps-card">
+          <div class="card-hdr">
+            <div class="card-title-wrap">
+              <h2 class="card-title">Apps &amp; inputs</h2>
+              <span id="appCount" class="meta-count">0 items</span>
+            </div>
+            <div class="btn-group" id="appFilterGroup" role="tablist" aria-label="Filter apps">
+              <button type="button" class="active" data-filter="all">All</button>
+              <button type="button" data-filter="pinned">Pinned</button>
+              <button type="button" data-filter="channels">Channels</button>
+              <button type="button" data-filter="tvin">Inputs</button>
+            </div>
+          </div>
+          <div class="apps-toolbar">
+            <div class="search-wrap">
+              <svg class="icon search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/></svg>
+              <input type="text" class="search-input" id="appSearch" placeholder="Search apps" aria-label="Filter apps" />
+            </div>
+          </div>
+          <div class="card-body">
+            <div id="appsGrid" class="apps-grid">
+              <div class="empty-state">Connect to a Roku TV to load installed apps</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="now-dock" id="nowDock" aria-label="Now playing">
+      <div class="now-dock-grab" aria-hidden="true"></div>
+      <div class="now-dock-row">
+        <div class="now-dock-left">
+          <div class="app-thumb" id="dockIcon"></div>
+          <div style="min-width:0;">
+            <div class="now-dock-title" id="dockTitle">My Roku</div>
+            <div class="now-dock-sub" id="dockSub">Continue Watching, Apps &amp; Status</div>
+          </div>
+        </div>
+        <span id="dockState" class="badge">Idle</span>
+      </div>
+    </footer>
   </div>
 
-  <!-- Slide-out edge pull tab -->
   <button class="drawer-rail" id="drawerRailBtn" type="button" title="Open Inspector" aria-label="Open Inspector">
     <svg class="icon" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
     <span class="drawer-rail-lbl" id="drawerRailLbl">Inspector</span>
   </button>
 
-  <!-- Slide-out Inspector Sidebar (Command Log, Device Info, Shortcuts & Stats) -->
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
   <aside class="drawer" id="inspectorDrawer" aria-label="Inspector sidebar">
+    <div class="detail-grab" aria-hidden="true"><span></span></div>
     <div class="drawer-hdr">
       <div class="card-title-wrap">
         <h2 class="card-title">Inspector</h2>
         <span id="logCount" class="meta-count">0 events</span>
       </div>
-      <button class="btn btn-sm btn-ghost btn-icon" id="closeDrawerBtn" type="button" aria-label="Close Inspector">
+      <button class="icon-btn icon-btn-sm" id="closeDrawerBtn" type="button" aria-label="Close Inspector">
         <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
-
     <div class="drawer-tabs" role="tablist">
       <button type="button" class="drawer-tab active" data-dtab="log">Command log</button>
       <button type="button" class="drawer-tab" data-dtab="device">Device info</button>
       <button type="button" class="drawer-tab" data-dtab="controls">Shortcuts</button>
     </div>
-
-    <!-- Tab 1: Persistent Local Command Log -->
     <div class="drawer-pane active" data-dpane="log">
       <div class="apps-toolbar" style="justify-content:space-between;flex-wrap:wrap;gap:6px;">
-        <div class="btn-group" id="logFilterGroup" role="tablist" aria-label="Filter command log">
+        <div class="btn-group" id="logFilterGroup" role="tablist">
           <button type="button" class="active" data-lfilter="all">All</button>
           <button type="button" data-lfilter="key">Keys</button>
           <button type="button" data-lfilter="app">Apps</button>
@@ -2083,49 +1331,22 @@
         </div>
       </div>
       <div class="apps-toolbar" style="justify-content:space-between;">
-        <label class="log-check">
-          <input type="checkbox" id="logIncludePolls" />
-          <span>Include background polls</span>
-        </label>
+        <label class="log-check"><input type="checkbox" id="logIncludePolls" /><span>Include background polls</span></label>
         <span class="badge" id="logLastMs">-- ms</span>
       </div>
       <div class="log-wrap">
         <table class="log-table">
-          <thead>
-            <tr>
-              <th>Time</th>
-              <th>Type</th>
-              <th>Command</th>
-              <th>Status</th>
-              <th style="text-align:right;">ms</th>
-            </tr>
-          </thead>
-          <tbody id="logBody">
-            <tr><td colspan="5" class="empty-state" style="padding:20px;">Commands are saved locally on this Mac</td></tr>
-          </tbody>
+          <thead><tr><th>Time</th><th>Type</th><th>Command</th><th>Status</th><th style="text-align:right;">ms</th></tr></thead>
+          <tbody id="logBody"><tr><td colspan="5" class="empty-state" style="padding:20px;">Commands are saved locally on this Mac</td></tr></tbody>
         </table>
       </div>
     </div>
-
-    <!-- Tab 2: Device Info & Share -->
     <div class="drawer-pane" data-dpane="device">
       <div class="stats-grid">
-        <div class="stats-cell">
-          <div class="kpi-lbl">Commands logged</div>
-          <div class="kpi-val" id="statTotalCmds">0</div>
-        </div>
-        <div class="stats-cell">
-          <div class="kpi-lbl">Errors</div>
-          <div class="kpi-val" id="statTotalErrs">0</div>
-        </div>
-        <div class="stats-cell">
-          <div class="kpi-lbl">Avg latency</div>
-          <div class="kpi-val" id="statAvgMs">--</div>
-        </div>
-        <div class="stats-cell">
-          <div class="kpi-lbl">Saved TVs</div>
-          <div class="kpi-val" id="statSavedTvs">0</div>
-        </div>
+        <div class="stats-cell"><div class="kpi-lbl">Commands logged</div><div class="kpi-val" id="statTotalCmds">0</div></div>
+        <div class="stats-cell"><div class="kpi-lbl">Errors</div><div class="kpi-val" id="statTotalErrs">0</div></div>
+        <div class="stats-cell"><div class="kpi-lbl">Avg latency</div><div class="kpi-val" id="statAvgMs">--</div></div>
+        <div class="stats-cell"><div class="kpi-lbl">Saved TVs</div><div class="kpi-val" id="statSavedTvs">0</div></div>
       </div>
       <table class="info-table"><tbody id="infoBody"></tbody></table>
       <div id="shareBox" class="share-strip" style="display:none;margin-top:auto;">
@@ -2136,8 +1357,6 @@
         </div>
       </div>
     </div>
-
-    <!-- Tab 3: Keyboard Shortcuts & Local Storage -->
     <div class="drawer-pane" data-dpane="controls">
       <table class="shortcuts-table">
         <tbody>
@@ -2154,33 +1373,33 @@
         </tbody>
       </table>
       <div class="share-strip" style="margin-top:auto;">
-        <span style="color:var(--text-3);">All logs, pins, and TVs stay strictly on this Mac.</span>
+        <span style="color:var(--text-muted);">All logs, pins, and TVs stay strictly on this Mac.</span>
         <button class="btn btn-sm" id="resetLocalBtn" type="button">Reset local data</button>
       </div>
     </div>
   </aside>
 
-  <!-- Keyboard Input Modal (opens device keyboard on mobile) -->
   <div class="modal-backdrop" id="keyboardModal" role="dialog" aria-modal="true" aria-labelledby="keyboardTitle">
     <div class="modal">
+      <div class="detail-grab" aria-hidden="true"><span></span></div>
       <div class="card-hdr">
         <h3 class="card-title" id="keyboardTitle">Keyboard</h3>
-        <button class="btn btn-sm btn-ghost btn-icon" id="closeKeyboardBtn" type="button" aria-label="Close">
+        <button class="icon-btn icon-btn-sm" id="closeKeyboardBtn" type="button" aria-label="Close">
           <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
       <div class="modal-body" style="gap:12px;">
-        <div class="type-row">
+        <div style="display:flex;gap:8px;align-items:center;">
           <input type="text" class="text-input" id="textInput" placeholder="Type text for TV" aria-label="Text to send to TV" autocomplete="off" autocorrect="off" autocapitalize="none" />
           <button class="btn btn-primary" id="sendTextBtn" type="button">Send</button>
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-          <span id="keyboardHint" style="font-size:12px;color:var(--text-3);">Types into the active search or login field on the TV.</span>
+          <span id="keyboardHint" style="font-size:12px;color:var(--text-muted);">Types into the active search or login field on the TV.</span>
           <div style="display:flex;gap:6px;">
-            <button class="btn btn-sm btn-icon" data-key="Backspace" type="button" title="Backspace">
+            <button class="icon-btn" data-key="Backspace" type="button" title="Backspace">
               <svg class="icon" viewBox="0 0 24 24"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg>
             </button>
-            <button class="btn btn-sm btn-icon" data-key="Enter" type="button" title="Enter">
+            <button class="icon-btn" data-key="Enter" type="button" title="Enter">
               <svg class="icon" viewBox="0 0 24 24"><polyline points="9 10 4 15 9 20"/><path d="M20 4v7a4 4 0 0 1-4 4H4"/></svg>
             </button>
           </div>
@@ -2189,12 +1408,12 @@
     </div>
   </div>
 
-  <!-- Discover TV Modal -->
   <div class="modal-backdrop" id="discoverModal" role="dialog" aria-modal="true" aria-labelledby="discoverTitle">
     <div class="modal">
+      <div class="detail-grab" aria-hidden="true"><span></span></div>
       <div class="card-hdr">
-        <h3 class="card-title" id="discoverTitle">Find Roku TV</h3>
-        <button class="btn btn-sm btn-ghost btn-icon" id="closeModalBtn" type="button" aria-label="Close">
+        <h3 class="card-title" id="discoverTitle">Switch TV</h3>
+        <button class="icon-btn icon-btn-sm" id="closeModalBtn" type="button" aria-label="Close">
           <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
@@ -2206,6 +1425,45 @@
       </div>
     </div>
   </div>
+
+  <dialog id="sleepDialog" class="help-dialog sleep-dialog" aria-labelledby="sleepTitle">
+    <form method="dialog">
+      <div class="help-head">
+        <h2 id="sleepTitle">Sleep timer</h2>
+        <button type="submit" class="icon-btn icon-btn-sm" aria-label="Close sleep timer">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="help-body">
+        <div class="section-hdr"><span>Turn the TV off after</span><span id="sleepHint" style="font-family:var(--font-mono);color:var(--roku-fg);"></span></div>
+        <div class="sleep-group" id="sleepGroup" role="group" aria-label="Sleep timer">
+          <button type="button" data-min="0" class="active">Off</button>
+          <button type="button" data-min="15">15m</button>
+          <button type="button" data-min="30">30m</button>
+          <button type="button" data-min="60">60m</button>
+          <button type="button" data-min="90">90m</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="helpDialog" class="help-dialog" aria-labelledby="helpTitle">
+    <form method="dialog">
+      <div class="help-head">
+        <h2 id="helpTitle">Roku Remote</h2>
+        <button type="submit" class="icon-btn icon-btn-sm" aria-label="Close help">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="help-body">
+        <p><strong>Remote, Apps, and Status</strong> live in the top switcher.</p>
+        <p>Use the <strong>TVs</strong> button or the more menu to switch between Rokus on your Wi-Fi.</p>
+        <p><strong>Power</strong> turns the TV on or off. Inputs live on the <strong>Apps</strong> tab.</p>
+        <p>Star an app to pin a shortcut on the remote. Open <strong>Keyboard</strong> from the more menu when the TV is waiting for text.</p>
+        <button type="submit" class="btn btn-primary">Got it</button>
+      </div>
+    </form>
+  </dialog>
 
   <div id="toast" role="status" aria-live="polite"></div>
 
@@ -2365,9 +1623,11 @@
     function updateSleepUI() {
       const badge = $("sleepBadge");
       const hint = $("sleepHint");
+      const sleepBtn = $("sleepBtn");
       if (!sleepEndsAt) {
         badge.style.display = "none";
         hint.textContent = "";
+        if (sleepBtn) sleepBtn.classList.remove("is-armed");
         return;
       }
       const remSec = Math.max(0, Math.ceil((sleepEndsAt - Date.now()) / 1000));
@@ -2380,6 +1640,10 @@
       badge.textContent = `Sleep ${txt}`;
       badge.style.display = "inline-flex";
       hint.textContent = txt;
+      if (sleepBtn) {
+        sleepBtn.classList.add("is-armed");
+        sleepBtn.title = `Sleep in ${txt}`;
+      }
     }
 
     function setSleepTimer(minutes) {
@@ -2618,6 +1882,7 @@
       else favIds.add(id);
       localStorage.setItem("roku_fav_apps", JSON.stringify([...favIds]));
       renderApps();
+      renderRemoteShortcuts();
     }
 
     function savePinnedChannels() {
@@ -2742,6 +2007,7 @@
     }
 
     function renderApps() {
+      renderRemoteShortcuts();
       const q = $("appSearch").value.trim().toLowerCase();
       const grid = $("appsGrid");
       grid.innerHTML = "";
@@ -2796,6 +2062,26 @@
       list.forEach((a) => grid.appendChild(createAppTile(a)));
     }
 
+    function renderRemoteShortcuts() {
+      const wrap = $("remoteShortcuts");
+      if (!wrap) return;
+      const pinned = apps.filter((a) => favIds.has(a.id)).slice(0, 4);
+      wrap.innerHTML = "";
+      wrap.classList.toggle("show", pinned.length > 0);
+      pinned.forEach((app) => {
+        const name = app.name.replace(/\u00a0/g, " ");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "remote-shortcut";
+        btn.title = name;
+        btn.setAttribute("aria-label", `Open ${name}`);
+        btn.innerHTML = `<span class="shortcut-media"></span>`;
+        setSmartIcon(btn.querySelector(".shortcut-media"), [app.id], app.type);
+        btn.addEventListener("click", () => launchApp(app.id, name));
+        wrap.appendChild(btn);
+      });
+    }
+
     function populateInfo(doc) {
       const fields = [
         ["Model", xmlText(doc, "model-name")],
@@ -2836,9 +2122,13 @@
         const dot = $("connDot");
         dot.classList.add("online");
         dot.classList.remove("offline");
+        const dotR = $("connDotRemote");
+        if (dotR) { dotR.classList.add("online"); dotR.classList.remove("offline"); }
 
         const name = xmlText(devDoc, "user-device-name") || xmlText(devDoc, "friendly-device-name") || xmlText(devDoc, "model-name") || "Roku TV";
         $("tvName").textContent = name;
+        const tvNameR = $("tvNameRemote");
+        if (tvNameR) tvNameR.textContent = name;
         document.title = `${name} — Roku Remote`;
         upsertSavedTV(name, tvIp);
 
@@ -2851,6 +2141,10 @@
         $("kpiPower").textContent = isOn ? "On" : power === "DisplayOff" ? "Standby" : power;
         $("kpiPower").className = "kpi-val " + (isOn ? "is-ok" : "");
         $("kpiIp").textContent = tvIp;
+        const powerBtn = $("powerBtn");
+        powerBtn.classList.toggle("is-danger", isOn);
+        powerBtn.classList.toggle("is-power-off", !isOn);
+        powerBtn.title = isOn ? "Turn TV off" : "Turn TV on";
 
         const appNode = appDoc.querySelector("app");
         const rawAppName = appNode ? appNode.textContent.replace(/\u00a0/g, " ").trim() : "Home";
@@ -2914,12 +2208,19 @@
 
         $("nowTitle").textContent = displayTitle;
         $("nowSub").textContent = nowSubText || [model, osVer ? `Roku OS ${osVer}` : "", newUiLoc ? newUiLoc : ""].filter(Boolean).join(" · ");
+        $("nowSub").title = $("nowSub").textContent;
+        $("dockTitle").textContent = displayTitle;
+        $("dockSub").textContent = $("nowSub").textContent;
+        $("dockSub").title = $("dockSub").textContent;
+        $("dockState").textContent = stateLabel;
+        $("dockState").className = "badge " + (state === "play" ? "ok" : "");
 
         // Prefer ui-location icon (e.g. tvinput.dtv) when numeric active-app id 404s on Live TV
         const iconCandidates = [];
         if (activeUiLocation && activeUiLocation !== "home") iconCandidates.push(activeUiLocation);
         if (activeAppId && activeAppId !== "562859") iconCandidates.push(activeAppId);
         setSmartIcon($("nowIcon"), iconCandidates, appType);
+        setSmartIcon($("dockIcon"), iconCandidates, appType);
 
         const posRaw = xmlText(mediaDoc, "position");
         const durRaw = xmlText(mediaDoc, "duration");
@@ -2966,6 +2267,8 @@
         const dot = $("connDot");
         dot.classList.remove("online");
         dot.classList.add("offline");
+        const dotR = $("connDotRemote");
+        if (dotR) { dotR.classList.remove("online"); dotR.classList.add("offline"); }
         const pBadge = $("powerBadge");
         pBadge.textContent = "Offline";
         pBadge.className = "badge err";
@@ -2975,6 +2278,8 @@
         $("kpiPower").textContent = "Offline";
         $("kpiPower").className = "kpi-val is-err";
         $("kpiIp").textContent = tvIp || "--";
+        $("powerBtn").classList.remove("is-danger", "is-power-off");
+        $("powerBtn").title = "Power";
         $("kpiPlayer").textContent = "Offline";
 
         const msg = String(err && err.message || "");
@@ -2987,8 +2292,17 @@
             ? `${tvIp}: ${msg}`
             : `Check that ${tvIp} is on the same Wi-Fi and Control by mobile apps is enabled`;
         }
+        $("dockTitle").textContent = $("nowTitle").textContent;
+        $("dockSub").textContent = $("nowSub").textContent;
+        $("dockSub").title = $("dockSub").textContent;
+        $("nowSub").title = $("nowSub").textContent;
+        $("dockState").textContent = "Offline";
+        $("dockState").className = "badge err";
         $("nowIcon").dataset.iconKey = "";
         $("nowIcon").innerHTML = TV_FALLBACK_ICON;
+      $("dockIcon").innerHTML = TV_FALLBACK_ICON;
+        $("dockIcon").dataset.iconKey = "";
+        $("dockIcon").innerHTML = TV_FALLBACK_ICON;
         $("progressWrap").classList.remove("show");
       }
     }
@@ -3236,6 +2550,18 @@
         if (e.key === "Escape") $("discoverModal").classList.remove("open");
         return;
       }
+      if ($("sleepDialog").open) {
+        if (e.key === "Escape") $("sleepDialog").close();
+        return;
+      }
+      if ($("helpDialog").open) {
+        if (e.key === "Escape") $("helpDialog").close();
+        return;
+      }
+      if (!$("navMoreMenu").classList.contains("hidden")) {
+        if (e.key === "Escape") setMoreMenu(false);
+        return;
+      }
       if (keyMap[e.key]) {
         e.preventDefault();
         flashPressedByKey(keyMap[e.key]);
@@ -3316,21 +2642,23 @@
       document.documentElement.dataset.theme = isLight ? "light" : "dark";
       document.documentElement.dataset.themePref = themePref;
       const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute("content", isLight ? "#f4f4f5" : "#0f0f10");
-      const btn = $("themeToggleBtn");
-      if (btn) {
-        btn.innerHTML = THEME_ICONS[themePref];
+      if (meta) meta.setAttribute("content", isLight ? "#f4f2f8" : "#090112");
+      ["themeToggleBtn", "themeToggleBtnMobile"].forEach((id) => {
+        const btn = $(id);
+        if (!btn) return;
         btn.title = `${THEME_LABELS[themePref]} (click to cycle)`;
         btn.setAttribute("aria-label", THEME_LABELS[themePref]);
-      }
+      });
     }
 
-    $("themeToggleBtn").addEventListener("click", () => {
+    function cycleTheme() {
       const next = themePref === "auto" ? "dark" : themePref === "dark" ? "light" : "auto";
       localStorage.setItem("roku_theme", next);
       applyTheme(next);
       toast(THEME_LABELS[next]);
-    });
+    }
+    $("themeToggleBtn").addEventListener("click", cycleTheme);
+    $("themeToggleBtnMobile").addEventListener("click", cycleTheme);
     if (sysLightMq && sysLightMq.addEventListener) {
       sysLightMq.addEventListener("change", () => {
         if (themePref === "auto") applyTheme("auto");
@@ -3380,17 +2708,55 @@
     $("closeDrawerBtn").addEventListener("click", () => setDrawerOpen(false));
 
     // Mobile bottom tabs
-    document.querySelectorAll(".mtab[data-mtab]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const tab = btn.dataset.mtab;
-        document.body.dataset.mtab = tab;
-        document.querySelectorAll(".mtab[data-mtab]").forEach((b) => b.classList.toggle("active", b === btn));
-      });
-    });
-    $("mobileInspectorTab").addEventListener("click", () => {
-      setDrawerOpen(!$("inspectorDrawer").classList.contains("open"));
+    function setMobileTab(tab) {
+      document.body.dataset.mtab = tab;
+      document.querySelectorAll(".view-mode-btn[data-mtab]").forEach((b) => b.classList.toggle("active", b.dataset.mtab === tab));
+    }
+    document.querySelectorAll(".view-mode-btn[data-mtab]").forEach((btn) => {
+      btn.addEventListener("click", () => setMobileTab(btn.dataset.mtab));
     });
     $("drawerBackdrop").addEventListener("click", () => setDrawerOpen(false));
+    $("nowDock").addEventListener("click", () => setMobileTab("status"));
+
+    function setMoreMenu(open) {
+      $("navMoreMenu").classList.toggle("hidden", !open);
+      $("moreMenuBtn").setAttribute("aria-expanded", open ? "true" : "false");
+    }
+    $("moreMenuBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      setMoreMenu($("navMoreMenu").classList.contains("hidden"));
+    });
+    document.addEventListener("click", (e) => {
+      if (!$("navMoreWrap").contains(e.target)) setMoreMenu(false);
+    });
+    $("navMoreMenu").querySelectorAll("[data-more]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const action = btn.dataset.more;
+        setMoreMenu(false);
+        if (action === "find") {
+          $("discoverModal").classList.add("open");
+          runDiscovery();
+        } else if (action === "connect") {
+          setMobileTab("status");
+          setTimeout(() => $("tvIp").focus(), 50);
+        } else if (action === "inspector") {
+          setDrawerOpen(true);
+        } else if (action === "refresh") {
+          $("refreshAllBtn").click();
+        } else if (action === "keyboard") {
+          $("keyboardBtn").click();
+        } else if (action === "beep") {
+          sendKey("FindRemote");
+        } else if (action === "help") {
+          $("helpDialog").showModal();
+          localStorage.setItem("roku_help_seen", "1");
+        }
+      });
+    });
+    $("discoverBtnMobile").addEventListener("click", () => {
+      $("discoverModal").classList.add("open");
+      runDiscovery();
+    });
 
     document.querySelectorAll(".drawer-tab").forEach((tab) => {
       tab.addEventListener("click", () => {
@@ -3428,15 +2794,35 @@
       $("discoverModal").classList.add("open");
       runDiscovery();
     });
+    const remoteTvBtn = $("remoteTvBtn");
+    if (remoteTvBtn) {
+      remoteTvBtn.addEventListener("click", () => {
+        $("discoverModal").classList.add("open");
+        runDiscovery();
+      });
+    }
+    const remoteGearBtn = $("remoteGearBtn");
+    if (remoteGearBtn) {
+      remoteGearBtn.addEventListener("click", () => {
+        if (window.matchMedia("(max-width: 900px)").matches) {
+          setMoreMenu($("navMoreMenu").classList.contains("hidden"));
+        } else {
+          setDrawerOpen(!$("inspectorDrawer").classList.contains("open"));
+        }
+      });
+    }
     $("rescanBtn").addEventListener("click", runDiscovery);
     $("closeModalBtn").addEventListener("click", () => $("discoverModal").classList.remove("open"));
     $("discoverModal").addEventListener("click", (e) => {
       if (e.target === $("discoverModal")) $("discoverModal").classList.remove("open");
     });
 
-    // Sleep timer buttons
+    $("sleepBtn").addEventListener("click", () => $("sleepDialog").showModal());
     $("sleepGroup").querySelectorAll("button").forEach((btn) => {
-      btn.addEventListener("click", () => setSleepTimer(Number(btn.dataset.min)));
+      btn.addEventListener("click", () => {
+        setSleepTimer(Number(btn.dataset.min));
+        $("sleepDialog").close();
+      });
     });
 
     // Copy Wi-Fi share link
@@ -3482,6 +2868,7 @@
     // Boot
     (async () => {
       $("nowIcon").innerHTML = TV_FALLBACK_ICON;
+      $("dockIcon").innerHTML = TV_FALLBACK_ICON;
       try {
         const cfg = await (await fetch("/config")).json();
         if (Array.isArray(cfg.tvs)) {
@@ -3502,6 +2889,10 @@
         setDrawerOpen(true);
       }
       $("tvIp").value = tvIp;
+      if (!localStorage.getItem("roku_help_seen") && window.matchMedia("(max-width: 900px)").matches) {
+        $("helpDialog").showModal();
+        localStorage.setItem("roku_help_seen", "1");
+      }
       await Promise.all([pollStatus(), loadApps(), loadTvChannels()]);
       pollTimer = setInterval(pollStatus, 3000);
     })();

@@ -9,6 +9,10 @@ mkdir -p "${APP}/Contents/MacOS" "${APP}/Contents/Resources"
 
 cp "${ROOT}/macos/Info.plist" "${APP}/Contents/Info.plist"
 cp "${ROOT}/index.html" "${APP}/Contents/Resources/index.html"
+cp "${ROOT}/manifest.webmanifest" "${APP}/Contents/Resources/manifest.webmanifest"
+mkdir -p "${APP}/Contents/Resources/assets/fonts" "${APP}/Contents/Resources/assets/icons"
+cp "${ROOT}/assets/fonts/"*.woff2 "${APP}/Contents/Resources/assets/fonts/"
+cp "${ROOT}/assets/icons/"* "${APP}/Contents/Resources/assets/icons/"
 
 if [ -f "${ROOT}/macos/AppIcon.icns" ]; then
   cp "${ROOT}/macos/AppIcon.icns" "${APP}/Contents/Resources/AppIcon.icns"
