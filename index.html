@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0e1013" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Roku Remote</title>
   <style>
     :root {
@@ -50,7 +53,8 @@
       font-size: 13px;
       line-height: 1.4;
       -webkit-font-smoothing: antialiased;
-      min-height: 100vh;
+      -webkit-tap-highlight-color: transparent;
+      min-height: 100dvh;
     }
 
     button, input, select {
@@ -78,17 +82,18 @@
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
+      padding-top: env(safe-area-inset-top, 0px);
     }
 
     .header-inner {
       max-width: 1280px;
       margin: 0 auto;
-      padding: 0 20px;
-      height: 52px;
+      padding: 0 max(20px, env(safe-area-inset-right, 0px)) 0 max(20px, env(safe-area-inset-left, 0px));
+      min-height: 52px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
     }
 
     .brand {
@@ -303,16 +308,74 @@
     main {
       max-width: 1280px;
       margin: 0 auto;
-      padding: 16px 20px 28px;
+      padding: 16px max(20px, env(safe-area-inset-right, 0px)) calc(28px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px));
       display: grid;
       grid-template-columns: 316px minmax(0, 1fr);
       gap: 14px;
       align-items: start;
+      touch-action: pan-y;
     }
 
     @media (max-width: 900px) {
-      main { grid-template-columns: 1fr; padding: 12px; }
-      .header-inner { height: auto; padding: 10px 12px; flex-wrap: wrap; }
+      main {
+        grid-template-columns: 1fr;
+        padding: 10px max(10px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px));
+        gap: 12px;
+      }
+      .header-inner {
+        padding: 10px max(12px, env(safe-area-inset-right, 0px)) 10px max(12px, env(safe-area-inset-left, 0px));
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .brand {
+        width: 100%;
+        justify-content: flex-start;
+      }
+      .header-actions {
+        width: 100%;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .tv-select {
+        flex: 1 1 150px;
+        max-width: none;
+      }
+      .ip-group {
+        flex: 1 1 170px;
+      }
+      .ip-group input {
+        width: 100%;
+        min-width: 0;
+        font-size: 16px;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .drawer-rail { display: none !important; }
+      .text-input, .search-input, .tv-select { font-size: 16px; }
+      .btn, .text-input { height: 36px; }
+      .ip-group { height: 36px; }
+      .apps-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+      .dpad { width: 232px; height: 232px; }
+      .dpad-ok { width: 76px; height: 76px; }
+      .rkey { height: 52px; }
+      .rkey.is-row { height: 42px; }
+      .input-key { height: 40px; }
+      .sleep-group button { height: 34px; }
+      .drawer {
+        width: 100vw;
+        max-width: 100vw;
+        border-left: none;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+    }
+
+    @media (pointer: coarse) {
+      .rkey, .dpad-btn, .dpad-ok, .input-key, .app-tile {
+        touch-action: pan-y;
+        -webkit-touch-callout: none;
+      }
     }
 
     /* Card Shell — matches Bambu Hub sharp 4px engineering style */
@@ -401,7 +464,7 @@
       text-overflow: ellipsis;
     }
 
-    /* Remote Control Panel — matte Roku hardware coloring */
+    /* Remote Control Panel — realistic tactile Roku hardware keycaps */
     .remote-body {
       display: flex;
       flex-direction: column;
@@ -412,95 +475,133 @@
 
     .key-group {
       display: grid;
-      border: 1px solid rgba(255, 255, 255, 0.11);
-      border-radius: var(--radius);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 6px;
       overflow: hidden;
-      background: #0b0c0f;
+      background: #07080b;
+      padding: 2px;
+      gap: 2px;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.65);
     }
 
     .key-group-3 { grid-template-columns: repeat(3, 1fr); }
     .key-group-2 { grid-template-columns: repeat(2, 1fr); }
 
     .rkey {
+      position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 4px;
-      height: 46px;
-      border: none;
-      border-right: 1px solid rgba(255, 255, 255, 0.08);
-      background: #1a1c22;
+      height: 48px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 4px;
+      background: linear-gradient(180deg, #252831 0%, #1a1c22 100%);
       color: #f3f4f6;
       font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
       user-select: none;
-      touch-action: manipulation;
-      transition: background 100ms var(--ease), color 100ms var(--ease);
+      -webkit-user-select: none;
+      touch-action: pan-y;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.11), 0 3px 0 #0a0b0e, 0 4px 8px rgba(0, 0, 0, 0.35);
+      transform: translateY(0);
+      transition: transform 65ms var(--ease), box-shadow 65ms var(--ease), background 80ms var(--ease), border-color 80ms var(--ease), color 80ms var(--ease);
     }
 
-    .rkey:last-child { border-right: none; }
-    .rkey:hover { background: #252831; }
-    .rkey:active, .rkey.pressed { background: #2f3340; }
+    .rkey:hover {
+      background: linear-gradient(180deg, #2d313d 0%, #20232b 100%);
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+    .rkey.pressed {
+      transform: translateY(2.5px) scale(0.975);
+      background: linear-gradient(180deg, #13151a 0%, #1c1f27 100%);
+      border-color: rgba(255, 255, 255, 0.38);
+      box-shadow: inset 0 3px 7px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.22), 0 0 12px rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+    }
     .rkey:focus-visible { outline: 2px solid var(--roku-hi); outline-offset: -2px; }
 
     .rkey.is-row {
       flex-direction: row;
       gap: 6px;
-      height: 36px;
+      height: 38px;
       font-size: 12px;
     }
 
     .rkey.is-roku {
-      background: var(--roku);
+      background: linear-gradient(180deg, #7c42aa 0%, var(--roku) 100%);
+      border-color: rgba(216, 180, 254, 0.24);
       color: #ffffff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 3px 0 #311447, 0 4px 10px rgba(0, 0, 0, 0.4);
     }
-    .rkey.is-roku:hover { background: var(--roku-hi); }
-    .rkey.is-roku:active, .rkey.is-roku.pressed { background: var(--roku-deep); }
+    .rkey.is-roku:hover { background: linear-gradient(180deg, #8b4eb9 0%, var(--roku-hi) 100%); }
+    .rkey.is-roku.pressed {
+      background: linear-gradient(180deg, #431c61 0%, #5b2782 100%);
+      border-color: var(--roku-fg);
+      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.7), 0 0 0 1px var(--roku-fg), 0 0 14px rgba(168, 85, 247, 0.42);
+    }
 
     .rkey.is-accent {
-      background: #22252d;
+      background: linear-gradient(180deg, #2b2f3a 0%, #1e2129 100%);
       color: #ffffff;
     }
-    .rkey.is-accent:hover { background: #2d313b; }
+    .rkey.is-accent:hover { background: linear-gradient(180deg, #343946 0%, #242832 100%); }
 
     .rkey.is-danger {
-      background: rgba(185, 28, 28, 0.22);
-      color: #fca5a5;
+      background: linear-gradient(180deg, rgba(220, 38, 38, 0.34) 0%, rgba(153, 27, 27, 0.28) 100%);
+      border-color: rgba(248, 113, 113, 0.24);
+      color: #fecaca;
+      box-shadow: inset 0 1px 0 rgba(255, 200, 200, 0.14), 0 3px 0 #2b0a0a, 0 4px 8px rgba(0, 0, 0, 0.35);
     }
-    .rkey.is-danger:hover { background: rgba(185, 28, 28, 0.36); color: #fecaca; }
+    .rkey.is-danger:hover { background: linear-gradient(180deg, rgba(220, 38, 38, 0.45) 0%, rgba(153, 27, 27, 0.38) 100%); }
+    .rkey.is-danger.pressed {
+      background: linear-gradient(180deg, rgba(127, 29, 29, 0.65) 0%, rgba(185, 28, 28, 0.5) 100%);
+      border-color: #f87171;
+      box-shadow: inset 0 3px 7px rgba(0, 0, 0, 0.72), 0 0 0 1px #f87171, 0 0 14px rgba(248, 113, 113, 0.38);
+      color: #ffffff;
+    }
 
-    /* Authentic Roku Purple Circular D-pad */
+    /* Authentic Roku Purple Circular D-pad with directional tilt press */
     .dpad-well {
       display: flex;
       justify-content: center;
-      padding: 14px 0;
-      background: #0d0e12;
+      padding: 16px 0;
+      background: #0b0c10;
       border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: var(--radius);
+      border-radius: 6px;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55);
+      perspective: 520px;
     }
 
     .dpad {
       position: relative;
-      width: 214px;
-      height: 214px;
+      width: 218px;
+      height: 218px;
       border-radius: 50%;
       background: linear-gradient(160deg, var(--roku-hi) 0%, var(--roku) 48%, var(--roku-deep) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       display: grid;
-      grid-template-columns: 1fr 74px 1fr;
-      grid-template-rows: 1fr 74px 1fr;
+      grid-template-columns: 1fr 76px 1fr;
+      grid-template-rows: 1fr 76px 1fr;
       align-items: center;
       justify-items: center;
       padding: 8px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 6px 18px rgba(0, 0, 0, 0.45);
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.2), 0 6px 0 #2e1244, 0 12px 22px rgba(0, 0, 0, 0.55);
+      transform: translateY(0) rotateX(0deg) rotateY(0deg);
+      transition: transform 75ms var(--ease), box-shadow 75ms var(--ease);
     }
+
+    .dpad.tilt-up { transform: translateY(1px) rotateX(9deg); box-shadow: inset 0 3px 6px rgba(0,0,0,0.28), 0 5px 0 #2e1244, 0 10px 18px rgba(0,0,0,0.5); }
+    .dpad.tilt-down { transform: translateY(2px) rotateX(-9deg); box-shadow: inset 0 1px 4px rgba(0,0,0,0.25), 0 4px 0 #2e1244, 0 8px 16px rgba(0,0,0,0.5); }
+    .dpad.tilt-left { transform: translateY(1px) rotateY(-9deg); box-shadow: inset 0 2px 5px rgba(0,0,0,0.25), 0 5px 0 #2e1244, 0 10px 18px rgba(0,0,0,0.5); }
+    .dpad.tilt-right { transform: translateY(1px) rotateY(9deg); box-shadow: inset 0 2px 5px rgba(0,0,0,0.25), 0 5px 0 #2e1244, 0 10px 18px rgba(0,0,0,0.5); }
 
     .dpad-btn {
       width: 100%;
       height: 100%;
-      border: none;
+      border: 1px solid transparent;
       background: transparent;
       color: rgba(255, 255, 255, 0.92);
       border-radius: 50%;
@@ -509,14 +610,21 @@
       justify-content: center;
       cursor: pointer;
       user-select: none;
-      touch-action: manipulation;
-      transition: background 100ms var(--ease), color 100ms var(--ease), transform 70ms var(--ease);
+      -webkit-user-select: none;
+      touch-action: pan-y;
+      transition: background 75ms var(--ease), color 75ms var(--ease), transform 65ms var(--ease), box-shadow 75ms var(--ease), border-color 75ms var(--ease);
     }
 
-    .dpad-btn:hover { background: rgba(255, 255, 255, 0.12); color: #ffffff; }
-    .dpad-btn:active, .dpad-btn.pressed { transform: scale(0.92); background: rgba(0, 0, 0, 0.22); }
+    .dpad-btn:hover { background: rgba(255, 255, 255, 0.14); color: #ffffff; }
+    .dpad-btn.pressed {
+      transform: scale(0.9);
+      background: rgba(24, 9, 36, 0.62);
+      border-color: rgba(216, 180, 254, 0.72);
+      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.75), 0 0 14px rgba(216, 180, 254, 0.45);
+      color: #ffffff;
+    }
     .dpad-btn:focus-visible { outline: 2px solid #ffffff; outline-offset: -2px; }
-    .dpad-btn svg.icon { width: 20px; height: 20px; stroke-width: 2.2; }
+    .dpad-btn svg.icon { width: 22px; height: 22px; stroke-width: 2.3; }
 
     .dpad-up { grid-column: 2; grid-row: 1; }
     .dpad-left { grid-column: 1; grid-row: 2; }
@@ -526,23 +634,32 @@
     .dpad-ok {
       grid-column: 2;
       grid-row: 2;
-      width: 70px;
-      height: 70px;
+      width: 72px;
+      height: 72px;
       border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      background: linear-gradient(180deg, #272230 0%, #17131e 100%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: linear-gradient(180deg, #322a3d 0%, #17131e 100%);
       color: #ffffff;
       font-size: 13px;
       font-weight: 700;
       letter-spacing: 0.05em;
       cursor: pointer;
       user-select: none;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
-      transition: background 100ms var(--ease), border-color 100ms var(--ease), transform 70ms var(--ease);
+      -webkit-user-select: none;
+      touch-action: pan-y;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 4px 0 #0c0912, 0 6px 12px rgba(0, 0, 0, 0.55);
+      transform: translateY(0);
+      transition: background 75ms var(--ease), border-color 75ms var(--ease), transform 65ms var(--ease), box-shadow 75ms var(--ease);
     }
 
-    .dpad-ok:hover { background: linear-gradient(180deg, #322a3f 0%, #1e1828 100%); border-color: rgba(255, 255, 255, 0.32); }
-    .dpad-ok:active, .dpad-ok.pressed { transform: scale(0.94); border-color: var(--roku-fg); }
+    .dpad-ok:hover { background: linear-gradient(180deg, #3d334b 0%, #1f1928 100%); border-color: rgba(255, 255, 255, 0.34); }
+    .dpad-ok.pressed {
+      transform: translateY(3px) scale(0.94);
+      background: linear-gradient(180deg, #100c16 0%, #1d1626 100%);
+      border-color: var(--roku-fg);
+      box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.85), 0 0 0 1px var(--roku-fg), 0 0 16px rgba(216, 180, 254, 0.5);
+      color: var(--roku-fg);
+    }
     .dpad-ok:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
 
     /* Sleep Timer Bar */
@@ -595,21 +712,32 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      height: 34px;
+      height: 36px;
       padding: 0 10px;
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      background: var(--strip);
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: linear-gradient(180deg, #1d2129 0%, #14171d 100%);
       color: var(--text);
       font-size: 12px;
       font-weight: 500;
       cursor: pointer;
       text-align: left;
       overflow: hidden;
-      transition: background 110ms var(--ease), border-color 110ms var(--ease), color 110ms var(--ease);
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: pan-y;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 2px 0 #090b0e;
+      transform: translateY(0);
+      transition: transform 65ms var(--ease), box-shadow 65ms var(--ease), background 90ms var(--ease), border-color 90ms var(--ease), color 90ms var(--ease);
     }
 
-    .input-key:hover { background: var(--surface-2); border-color: var(--border-strong); }
+    .input-key:hover { background: linear-gradient(180deg, #242934 0%, #1a1e26 100%); border-color: var(--border-strong); }
+    .input-key.pressed {
+      transform: translateY(2px) scale(0.97);
+      background: #0f1116;
+      border-color: var(--roku-fg);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.8), 0 0 0 1px var(--roku-bd), 0 0 10px rgba(168, 85, 247, 0.35);
+    }
     .input-key.active {
       border-color: var(--accent-bd);
       background: var(--accent-bg);
@@ -1284,7 +1412,7 @@
     /* Toast */
     #toast {
       position: fixed;
-      bottom: 18px;
+      bottom: max(18px, calc(12px + env(safe-area-inset-bottom, 0px)));
       left: 50%;
       transform: translateX(-50%) translateY(6px);
       background: var(--surface-3);
@@ -2406,34 +2534,128 @@
       }
     }
 
+    const D_TILT = { Up: "tilt-up", Down: "tilt-down", Left: "tilt-left", Right: "tilt-right" };
+
+    function setBtnPressed(btn, on) {
+      btn.classList.toggle("pressed", on);
+      const tilt = D_TILT[btn.dataset.key];
+      if (tilt) {
+        const dpad = btn.closest(".dpad");
+        if (dpad) dpad.classList.toggle(tilt, on);
+      }
+    }
+
+    function flashPressedByKey(key) {
+      const btn = document.querySelector(`[data-key="${key}"]`);
+      if (!btn) return;
+      clearTimeout(btn._flashT);
+      setBtnPressed(btn, true);
+      btn._flashT = setTimeout(() => setBtnPressed(btn, false), 150);
+    }
+
     function bindRemoteButton(btn) {
       const key = btn.dataset.key;
       const repeatable = btn.dataset.repeat === "1";
-      let timer = null;
-      let interval = null;
+      let holdTimer = null;
+      let repeatInterval = null;
+      let pressDelay = null;
+      let activeId = null;
+      let isTouch = false;
+      let startX = 0;
+      let startY = 0;
+      let moved = false;
+      let didRepeat = false;
+
+      const clearTimers = () => {
+        clearTimeout(holdTimer);
+        clearInterval(repeatInterval);
+        clearTimeout(pressDelay);
+        holdTimer = null;
+        repeatInterval = null;
+        pressDelay = null;
+      };
 
       const start = (e) => {
-        if (e.button && e.button !== 0) return;
-        e.preventDefault();
-        btn.classList.add("pressed");
-        sendKey(key);
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        activeId = e.pointerId;
+        isTouch = e.pointerType === "touch";
+        startX = e.clientX;
+        startY = e.clientY;
+        moved = false;
+        didRepeat = false;
+
+        if (!isTouch) {
+          // Mouse/desktop: instant physical press + send
+          e.preventDefault();
+          setBtnPressed(btn, true);
+          sendKey(key);
+          if (repeatable) {
+            holdTimer = setTimeout(() => {
+              didRepeat = true;
+              repeatInterval = setInterval(() => sendKey(key), 150);
+            }, 350);
+          }
+          return;
+        }
+
+        // Touch/mobile: NEVER preventDefault so scrolling works seamlessly!
+        // Delay visual depress slightly so quick scrolls never flicker.
+        pressDelay = setTimeout(() => {
+          if (!moved) setBtnPressed(btn, true);
+        }, 55);
+
         if (repeatable) {
-          timer = setTimeout(() => {
-            interval = setInterval(() => sendKey(key), 150);
-          }, 350);
+          holdTimer = setTimeout(() => {
+            if (moved) return;
+            didRepeat = true;
+            setBtnPressed(btn, true);
+            sendKey(key);
+            repeatInterval = setInterval(() => {
+              if (!moved) sendKey(key);
+            }, 150);
+          }, 420);
         }
       };
 
-      const stop = () => {
-        btn.classList.remove("pressed");
-        clearTimeout(timer);
-        clearInterval(interval);
+      const move = (e) => {
+        if (!isTouch || e.pointerId !== activeId || moved) return;
+        if (Math.hypot(e.clientX - startX, e.clientY - startY) > 10) {
+          moved = true;
+          clearTimers();
+          setBtnPressed(btn, false);
+        }
+      };
+
+      const end = (e) => {
+        if (e.pointerId !== undefined && activeId !== null && e.pointerId !== activeId) return;
+        clearTimers();
+        if (isTouch) {
+          if (!moved && !didRepeat) {
+            setBtnPressed(btn, true);
+            sendKey(key);
+            clearTimeout(btn._flashT);
+            btn._flashT = setTimeout(() => setBtnPressed(btn, false), 150);
+          } else {
+            setBtnPressed(btn, false);
+          }
+        } else {
+          setBtnPressed(btn, false);
+        }
+        activeId = null;
+      };
+
+      const cancel = () => {
+        moved = true;
+        clearTimers();
+        setBtnPressed(btn, false);
+        activeId = null;
       };
 
       btn.addEventListener("pointerdown", start);
-      btn.addEventListener("pointerup", stop);
-      btn.addEventListener("pointerleave", stop);
-      btn.addEventListener("pointercancel", stop);
+      btn.addEventListener("pointermove", move);
+      btn.addEventListener("pointerup", end);
+      btn.addEventListener("pointerleave", cancel);
+      btn.addEventListener("pointercancel", cancel);
     }
 
     document.querySelectorAll("[data-key]").forEach(bindRemoteButton);
@@ -2473,6 +2695,7 @@
       }
       if (keyMap[e.key]) {
         e.preventDefault();
+        flashPressedByKey(keyMap[e.key]);
         sendKey(keyMap[e.key]);
       }
     });
