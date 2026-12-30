@@ -31,6 +31,33 @@ SSDP_ST = "roku:ecp"
 
 IPV4_RE = re.compile(r"^\d{1,3}(?:\.\d{1,3}){3}$")
 
+STATIC_TYPES = {
+    ".css": "text/css; charset=utf-8",
+    ".js": "text/javascript; charset=utf-8",
+    ".svg": "image/svg+xml",
+    ".png": "image/png",
+    ".woff2": "font/woff2",
+    ".webmanifest": "application/manifest+json",
+    ".json": "application/json; charset=utf-8",
+    ".ico": "image/x-icon",
+}
+
+
+def safe_static_file(url_path):
+    """Return an on-disk path for a public static asset, or None."""
+    rel = url_path.lstrip("/")
+    if not rel or ".." in rel.split("/"):
+        return None
+    allowed = rel == "manifest.webmanifest" or rel.startswith("assets/")
+    if not allowed:
+        return None
+    full = os.path.normpath(os.path.join(HERE, rel))
+    if not full.startswith(HERE + os.sep) and full != HERE:
+        return None
+    if not os.path.isfile(full):
+        return None
+    return full
+
 
 def load_local_config():
     """Load optional gitignored config.local.json with defaultIp and tvs list."""
@@ -225,6 +252,11 @@ class RokuProxyHandler(BaseHTTPRequestHandler):
             index_path = os.path.join(HERE, "index.html")
             with open(index_path, "rb") as f:
                 self._send(200, f.read(), "text/html; charset=utf-8")
+        elif safe_static_file(path):
+            static_path = safe_static_file(path)
+            ext = os.path.splitext(static_path)[1].lower()
+            with open(static_path, "rb") as f:
+                self._send(200, f.read(), STATIC_TYPES.get(ext, "application/octet-stream"))
         elif path.startswith("/roku/"):
             self._proxy("GET")
         elif path == "/config":
