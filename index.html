@@ -3,17 +3,31 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#141415" />
+  <meta name="theme-color" content="#0f0f10" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Roku Remote</title>
+  <script>
+    (function () {
+      try {
+        var pref = localStorage.getItem("roku_theme") || "auto";
+        var isLight = pref === "light" || (pref === "auto" && window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches);
+        document.documentElement.dataset.theme = isLight ? "light" : "dark";
+        document.documentElement.dataset.themePref = pref;
+        var tc = document.querySelector('meta[name="theme-color"]');
+        if (tc) tc.setAttribute("content", isLight ? "#f4f4f5" : "#0f0f10");
+      } catch (e) {}
+    })();
+  </script>
   <style>
     :root {
+      color-scheme: dark;
       --bg-deep: #0f0f10;
       --bg: #141415;
       --surface: #19191b;
       --surface-2: #232325;
       --surface-3: #2c2c2f;
+      --well: #0a0a0b;
       --border: rgba(237, 237, 237, 0.08);
       --border-strong: rgba(237, 237, 237, 0.14);
       --text: #ededed;
@@ -34,6 +48,16 @@
       --err-fg: #e5484d;
       --err-bg: rgba(229, 72, 77, 0.12);
       --err-bd: rgba(229, 72, 77, 0.30);
+      --key-bg: linear-gradient(180deg, #26262a 0%, #1c1c1f 100%);
+      --key-bg-hover: linear-gradient(180deg, #2e2e33 0%, #232327 100%);
+      --key-bg-press: linear-gradient(180deg, #141416 0%, #1c1c1f 100%);
+      --key-border: rgba(255, 255, 255, 0.06);
+      --key-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 3px 0 #0a0a0b, 0 4px 8px rgba(0, 0, 0, 0.32);
+      --key-shadow-press: inset 0 3px 7px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(237, 237, 237, 0.18), 0 0 10px rgba(237, 237, 237, 0.10);
+      --danger-bg: linear-gradient(180deg, rgba(229, 72, 77, 0.30) 0%, rgba(153, 27, 27, 0.26) 100%);
+      --danger-bg-hover: linear-gradient(180deg, rgba(229, 72, 77, 0.40) 0%, rgba(153, 27, 27, 0.34) 100%);
+      --danger-fg: #fecaca;
+      --danger-lip: #240c0d;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
       --radius-sm: 6px;
       --radius: 8px;
@@ -43,12 +67,52 @@
       --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
     }
 
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg-deep: #f4f4f5;
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --surface-2: #f4f4f5;
+      --surface-3: #e4e4e7;
+      --well: #e9e9ec;
+      --border: rgba(23, 23, 23, 0.08);
+      --border-strong: rgba(23, 23, 23, 0.14);
+      --text: #171717;
+      --text-2: #525252;
+      --text-3: #737373;
+      --roku: #662d91;
+      --roku-hi: #7c3fa8;
+      --roku-deep: #4c206e;
+      --roku-fg: #662d91;
+      --roku-bg: rgba(102, 45, 145, 0.10);
+      --roku-bd: rgba(102, 45, 145, 0.28);
+      --ok-fg: #15803d;
+      --ok-bg: rgba(22, 163, 74, 0.10);
+      --ok-bd: rgba(22, 163, 74, 0.28);
+      --warn-fg: #b45309;
+      --warn-bg: rgba(217, 119, 6, 0.10);
+      --warn-bd: rgba(217, 119, 6, 0.28);
+      --err-fg: #dc2626;
+      --err-bg: rgba(220, 38, 38, 0.09);
+      --err-bd: rgba(220, 38, 38, 0.26);
+      --key-bg: linear-gradient(180deg, #ffffff 0%, #f4f4f5 100%);
+      --key-bg-hover: linear-gradient(180deg, #ffffff 0%, #ededf0 100%);
+      --key-bg-press: linear-gradient(180deg, #e4e4e7 0%, #ededf0 100%);
+      --key-border: rgba(23, 23, 23, 0.10);
+      --key-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 0 rgba(23, 23, 23, 0.12), 0 3px 6px rgba(23, 23, 23, 0.06);
+      --key-shadow-press: inset 0 2px 5px rgba(23, 23, 23, 0.18), 0 0 0 1px rgba(102, 45, 145, 0.24);
+      --danger-bg: linear-gradient(180deg, rgba(220, 38, 38, 0.12) 0%, rgba(220, 38, 38, 0.08) 100%);
+      --danger-bg-hover: linear-gradient(180deg, rgba(220, 38, 38, 0.18) 0%, rgba(220, 38, 38, 0.12) 100%);
+      --danger-fg: #b91c1c;
+      --danger-lip: rgba(185, 28, 28, 0.20);
+    }
+
     * { box-sizing: border-box; }
 
     html, body {
       margin: 0;
       padding: 0;
-      background: var(--bg);
+      background: var(--bg-deep);
       color: var(--text);
       font-family: var(--font-sans);
       font-size: 14px;
@@ -81,9 +145,9 @@
     .app-shell {
       display: flex;
       flex-direction: column;
-      width: 100%;
-      max-width: 100%;
+      min-width: 0;
       height: 100dvh;
+      background: var(--bg);
       overflow: hidden;
       transition: margin-right 240ms var(--ease);
     }
@@ -93,9 +157,7 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(15, 15, 16, 0.94);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background: var(--bg-deep);
       border-bottom: 1px solid var(--border);
       padding-top: env(safe-area-inset-top, 0px);
     }
@@ -115,8 +177,15 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       min-width: 0;
+      flex: 1;
+    }
+
+    .brand-spacer { flex: 1; }
+
+    .theme-btn {
+      flex-shrink: 0;
     }
 
     .status-dot {
@@ -660,12 +729,13 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       overflow: hidden;
-      background: #0a0a0b;
+      background: var(--well);
       padding: 4px;
       gap: 4px;
-      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.55);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
     }
 
+    .key-group-4 { grid-template-columns: repeat(4, 1fr); }
     .key-group-3 { grid-template-columns: repeat(3, 1fr); }
     .key-group-2 { grid-template-columns: repeat(2, 1fr); }
 
@@ -678,9 +748,9 @@
       gap: 3px;
       height: 44px;
       line-height: 1.1;
-      border: 1px solid rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--key-border);
       border-radius: var(--radius-sm);
-      background: linear-gradient(180deg, #26262a 0%, #1c1c1f 100%);
+      background: var(--key-bg);
       color: var(--text);
       font-size: 12px;
       font-weight: 500;
@@ -688,21 +758,20 @@
       user-select: none;
       -webkit-user-select: none;
       touch-action: pan-y;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 3px 0 #0a0a0b, 0 4px 8px rgba(0, 0, 0, 0.32);
+      box-shadow: var(--key-shadow);
       transform: translateY(0);
       transition: transform 65ms var(--ease), box-shadow 65ms var(--ease), background-color 80ms var(--ease), border-color 80ms var(--ease), color 80ms var(--ease);
     }
 
     .rkey:hover {
-      background: linear-gradient(180deg, #2e2e33 0%, #232327 100%);
-      border-color: rgba(255, 255, 255, 0.14);
+      background: var(--key-bg-hover);
+      border-color: var(--border-strong);
     }
     .rkey.pressed {
       transform: translateY(2.5px) scale(0.975);
-      background: linear-gradient(180deg, #141416 0%, #1c1c1f 100%);
-      border-color: rgba(237, 237, 237, 0.36);
-      box-shadow: inset 0 3px 7px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(237, 237, 237, 0.18), 0 0 10px rgba(237, 237, 237, 0.10);
-      color: #ffffff;
+      background: var(--key-bg-press);
+      border-color: var(--border-strong);
+      box-shadow: var(--key-shadow-press);
     }
     .rkey:focus-visible { outline: 2px solid var(--roku-fg); outline-offset: -2px; }
 
@@ -717,26 +786,27 @@
       background: linear-gradient(180deg, var(--roku-hi) 0%, var(--roku) 100%);
       border-color: rgba(216, 180, 254, 0.24);
       color: #ffffff;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 3px 0 #2e1244, 0 4px 10px rgba(0, 0, 0, 0.38);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 3px 0 #2e1244, 0 4px 10px rgba(0, 0, 0, 0.28);
     }
     .rkey.is-roku:hover { background: linear-gradient(180deg, #894ab6 0%, #71349e 100%); }
     .rkey.is-roku.pressed {
       background: linear-gradient(180deg, #3e1959 0%, #57257c 100%);
-      border-color: var(--roku-fg);
-      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.68), 0 0 0 1px var(--roku-fg), 0 0 12px rgba(168, 85, 247, 0.38);
+      border-color: #d8b4fe;
+      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.62), 0 0 0 1px #d8b4fe, 0 0 12px rgba(168, 85, 247, 0.35);
+      color: #ffffff;
     }
 
     .rkey.is-danger {
-      background: linear-gradient(180deg, rgba(229, 72, 77, 0.30) 0%, rgba(153, 27, 27, 0.26) 100%);
-      border-color: rgba(229, 72, 77, 0.24);
-      color: #fecaca;
-      box-shadow: inset 0 1px 0 rgba(255, 210, 210, 0.12), 0 3px 0 #240c0d, 0 4px 8px rgba(0, 0, 0, 0.32);
+      background: var(--danger-bg);
+      border-color: var(--err-bd);
+      color: var(--danger-fg);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 2px 0 var(--danger-lip);
     }
-    .rkey.is-danger:hover { background: linear-gradient(180deg, rgba(229, 72, 77, 0.40) 0%, rgba(153, 27, 27, 0.34) 100%); }
+    .rkey.is-danger:hover { background: var(--danger-bg-hover); }
     .rkey.is-danger.pressed {
-      background: linear-gradient(180deg, rgba(127, 29, 29, 0.65) 0%, rgba(185, 28, 28, 0.50) 100%);
-      border-color: #f87171;
-      box-shadow: inset 0 3px 7px rgba(0, 0, 0, 0.72), 0 0 0 1px #f87171, 0 0 12px rgba(229, 72, 77, 0.34);
+      background: rgba(185, 28, 28, 0.45);
+      border-color: var(--err-fg);
+      box-shadow: inset 0 3px 7px rgba(0, 0, 0, 0.45), 0 0 0 1px var(--err-fg);
       color: #ffffff;
     }
 
@@ -748,10 +818,10 @@
       align-items: center;
       justify-content: center;
       padding: 10px 0;
-      background: #0a0a0b;
+      background: var(--well);
       border: 1px solid var(--border);
       border-radius: 10px;
-      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.22);
       perspective: 520px;
       overflow: hidden;
     }
@@ -854,7 +924,7 @@
       border-radius: var(--radius);
       padding: 2px;
       gap: 2px;
-      background: #0a0a0b;
+      background: var(--well);
     }
 
     .sleep-group button {
@@ -917,9 +987,9 @@
     .input-key:hover { background: var(--surface-2); border-color: var(--border-strong); }
     .input-key.pressed {
       transform: translateY(2px) scale(0.97);
-      background: #0e0e10;
-      border-color: rgba(216, 180, 254, 0.60);
-      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.8), 0 0 0 1px var(--roku-bd), 0 0 8px rgba(168, 85, 247, 0.28);
+      background: var(--well);
+      border-color: var(--roku-bd);
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.28), 0 0 0 1px var(--roku-bd);
     }
     .input-key.active {
       border-color: var(--roku-bd);
@@ -1690,6 +1760,8 @@
         <span id="tvName" class="brand-title">Roku TV</span>
         <span id="powerBadge" class="badge">Offline</span>
         <span id="sleepBadge" class="badge roku" style="display:none;">Sleep --:--</span>
+        <span class="brand-spacer"></span>
+        <button class="btn btn-ghost btn-icon theme-btn" id="themeToggleBtn" type="button" title="Theme: Auto" aria-label="Toggle theme"></button>
       </div>
 
       <div class="header-actions">
@@ -1770,7 +1842,7 @@
           </div>
         </div>
 
-        <div class="key-group key-group-3">
+        <div class="key-group key-group-4">
           <button class="rkey" data-key="InstantReplay" type="button" title="Instant replay (R)">
             <svg class="icon" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
             <span>Replay</span>
@@ -1778,6 +1850,10 @@
           <button class="rkey" data-key="Search" type="button" title="Search">
             <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
             <span>Search</span>
+          </button>
+          <button class="rkey" id="keyboardBtn" type="button" title="Keyboard (type text on TV)">
+            <svg class="icon" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/></svg>
+            <span>Keys</span>
           </button>
           <button class="rkey" data-key="FindRemote" type="button" title="Ping physical remote">
             <svg class="icon" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
@@ -1915,22 +1991,9 @@
             </div>
           </div>
         </div>
-
-        <div class="type-bar">
-          <div class="type-row">
-            <input type="text" class="text-input" id="textInput" placeholder="Send text to TV" aria-label="Text to send to TV" />
-            <button class="btn btn-primary" id="sendTextBtn" type="button">Send text</button>
-            <button class="btn btn-icon" data-key="Backspace" type="button" title="Backspace">
-              <svg class="icon" viewBox="0 0 24 24"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg>
-            </button>
-            <button class="btn btn-icon" data-key="Enter" type="button" title="Enter">
-              <svg class="icon" viewBox="0 0 24 24"><polyline points="9 10 4 15 9 20"/><path d="M20 4v7a4 4 0 0 1-4 4H4"/></svg>
-            </button>
-          </div>
-        </div>
       </section>
 
-      <!-- Apps Card (Print Log Toolbar style) -->
+      <!-- Apps Card -->
       <section class="card apps-card">
         <div class="card-hdr">
           <div class="card-title-wrap">
@@ -2096,6 +2159,35 @@
       </div>
     </div>
   </aside>
+
+  <!-- Keyboard Input Modal (opens device keyboard on mobile) -->
+  <div class="modal-backdrop" id="keyboardModal" role="dialog" aria-modal="true" aria-labelledby="keyboardTitle">
+    <div class="modal">
+      <div class="card-hdr">
+        <h3 class="card-title" id="keyboardTitle">Keyboard</h3>
+        <button class="btn btn-sm btn-ghost btn-icon" id="closeKeyboardBtn" type="button" aria-label="Close">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" style="gap:12px;">
+        <div class="type-row">
+          <input type="text" class="text-input" id="textInput" placeholder="Type text for TV" aria-label="Text to send to TV" autocomplete="off" autocorrect="off" autocapitalize="none" />
+          <button class="btn btn-primary" id="sendTextBtn" type="button">Send</button>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <span id="keyboardHint" style="font-size:12px;color:var(--text-3);">Types into the active search or login field on the TV.</span>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-sm btn-icon" data-key="Backspace" type="button" title="Backspace">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg>
+            </button>
+            <button class="btn btn-sm btn-icon" data-key="Enter" type="button" title="Enter">
+              <svg class="icon" viewBox="0 0 24 24"><polyline points="9 10 4 15 9 20"/><path d="M20 4v7a4 4 0 0 1-4 4H4"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Discover TV Modal -->
   <div class="modal-backdrop" id="discoverModal" role="dialog" aria-modal="true" aria-labelledby="discoverTitle">
@@ -3136,6 +3228,10 @@
         if (e.key === "Escape") setDrawerOpen(false);
         return;
       }
+      if ($("keyboardModal").classList.contains("open")) {
+        if (e.key === "Escape") $("keyboardModal").classList.remove("open");
+        return;
+      }
       if ($("discoverModal").classList.contains("open")) {
         if (e.key === "Escape") $("discoverModal").classList.remove("open");
         return;
@@ -3147,13 +3243,100 @@
       }
     });
 
-    $("sendTextBtn").addEventListener("click", () => sendText($("textInput").value));
+    $("sendTextBtn").addEventListener("click", () => {
+      sendText($("textInput").value);
+    });
     $("textInput").addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
         sendText($("textInput").value);
+      } else if (e.key === "Escape") {
+        $("keyboardModal").classList.remove("open");
       }
     });
+
+    // Keyboard button: check if TV exposes an active textedit field before opening
+    const openKeyboardModal = (hint) => {
+      $("keyboardHint").textContent = hint || "Types into the active search or login field on the TV.";
+      $("keyboardModal").classList.add("open");
+      // Focus synchronously/next tick so mobile browsers pop the soft keyboard
+      try { $("textInput").focus({ preventScroll: true }); } catch { $("textInput").focus(); }
+    };
+
+    $("keyboardBtn").addEventListener("click", async () => {
+      if (!tvIp) {
+        toast("Connect to a TV first");
+        return;
+      }
+      // Open optimistically only after checking textedit-state if supported
+      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 700) : null;
+      try {
+        const params = new URLSearchParams({ ip: tvIp });
+        const res = await fetch(`/roku/query/textedit-state?${params.toString()}`, ctrl ? { signal: ctrl.signal } : undefined);
+        if (timer) clearTimeout(timer);
+        if (res.ok) {
+          const xml = await res.text();
+          const doc = parser.parseFromString(xml, "text/xml");
+          const stateNode = doc.querySelector("textedit-state");
+          const idNode = doc.querySelector("textedit-id");
+          const idVal = idNode ? idNode.textContent.trim().toLowerCase() : "";
+          if (stateNode && (!idVal || idVal === "none")) {
+            toast("No text field active on TV");
+            return;
+          }
+          openKeyboardModal("Active text field detected on TV.");
+          return;
+        }
+      } catch {
+        if (timer) clearTimeout(timer);
+      }
+      // Fallback for Roku models/apps that don't expose /query/textedit-state
+      openKeyboardModal("Types into the active search or login field on the TV.");
+    });
+
+    $("closeKeyboardBtn").addEventListener("click", () => $("keyboardModal").classList.remove("open"));
+    $("keyboardModal").addEventListener("click", (e) => {
+      if (e.target === $("keyboardModal")) $("keyboardModal").classList.remove("open");
+    });
+
+    // Theme: auto (follows system), dark, light
+    const THEME_ICONS = {
+      auto: '<svg class="icon" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
+      dark: '<svg class="icon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>',
+      light: '<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
+    };
+    const THEME_LABELS = { auto: "Theme: Auto", dark: "Theme: Dark", light: "Theme: Light" };
+    const sysLightMq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null;
+    let themePref = localStorage.getItem("roku_theme") || "auto";
+
+    function applyTheme(pref) {
+      themePref = ["auto", "dark", "light"].includes(pref) ? pref : "auto";
+      const isLight = themePref === "light" || (themePref === "auto" && sysLightMq && sysLightMq.matches);
+      document.documentElement.dataset.theme = isLight ? "light" : "dark";
+      document.documentElement.dataset.themePref = themePref;
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", isLight ? "#f4f4f5" : "#0f0f10");
+      const btn = $("themeToggleBtn");
+      if (btn) {
+        btn.innerHTML = THEME_ICONS[themePref];
+        btn.title = `${THEME_LABELS[themePref]} (click to cycle)`;
+        btn.setAttribute("aria-label", THEME_LABELS[themePref]);
+      }
+    }
+
+    $("themeToggleBtn").addEventListener("click", () => {
+      const next = themePref === "auto" ? "dark" : themePref === "dark" ? "light" : "auto";
+      localStorage.setItem("roku_theme", next);
+      applyTheme(next);
+      toast(THEME_LABELS[next]);
+    });
+    if (sysLightMq && sysLightMq.addEventListener) {
+      sysLightMq.addEventListener("change", () => {
+        if (themePref === "auto") applyTheme("auto");
+      });
+    }
+    applyTheme(themePref);
 
     $("appSearch").addEventListener("input", renderApps);
     $("appFilterGroup").querySelectorAll("button").forEach((btn) => {
