@@ -56,6 +56,8 @@
       -webkit-font-smoothing: antialiased;
       -webkit-tap-highlight-color: transparent;
       min-height: 100dvh;
+      width: 100%;
+      max-width: 100%;
       overflow-x: hidden;
     }
 
@@ -76,11 +78,22 @@
     }
 
     /* Top App Bar */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      transition: margin-right 240ms var(--ease);
+    }
+
     header {
+      flex-shrink: 0;
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(15, 15, 16, 0.92);
+      background: rgba(15, 15, 16, 0.94);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
@@ -88,9 +101,10 @@
     }
 
     .header-inner {
-      max-width: 1440px;
-      margin: 0 auto;
-      padding: 0 max(24px, env(safe-area-inset-right, 0px)) 0 max(24px, env(safe-area-inset-left, 0px));
+      width: 100%;
+      max-width: none;
+      margin: 0;
+      padding: 0 max(20px, env(safe-area-inset-right, 0px)) 0 max(20px, env(safe-area-inset-left, 0px));
       min-height: 56px;
       display: flex;
       align-items: center;
@@ -317,26 +331,101 @@
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
-    /* Main Workspace Grid */
+    /* Main Workspace Grid — fills full viewport with zero page scroll */
     main {
-      max-width: 1440px;
-      margin: 0 auto;
-      padding: 16px max(24px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(24px, env(safe-area-inset-left, 0px));
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      max-width: none;
+      margin: 0;
+      padding: 16px max(20px, env(safe-area-inset-right, 0px)) 16px max(20px, env(safe-area-inset-left, 0px));
       display: grid;
-      grid-template-columns: 320px minmax(0, 1fr);
+      grid-template-columns: 340px minmax(0, 1fr);
       gap: 16px;
-      align-items: start;
+      align-items: stretch;
       touch-action: pan-y;
+      overflow: hidden;
+    }
+
+    .remote-card {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      min-width: 0;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+      min-height: 0;
+      height: 100%;
+    }
+
+    .status-card {
+      flex-shrink: 0;
+    }
+
+    .apps-card {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .apps-card > .card-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+    }
+
+    /* Mobile bottom tab bar (hidden on desktop) */
+    .mobile-tabs {
+      display: none;
+      flex-shrink: 0;
+      background: var(--bg-deep);
+      border-top: 1px solid var(--border);
+      padding: 4px max(8px, env(safe-area-inset-right, 0px)) max(4px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      z-index: 25;
+    }
+
+    .mtab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      height: 50px;
+      border-radius: var(--radius);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-3);
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 120ms var(--ease), color 120ms var(--ease);
+    }
+
+    .mtab svg.icon { width: 18px; height: 18px; }
+    .mtab.active {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--border);
     }
 
     @media (max-width: 900px) {
-      main {
-        grid-template-columns: 1fr;
-        padding: 12px max(12px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
-        gap: 16px;
-      }
+      .drawer-rail { display: none !important; }
+      #openDrawerBtn { display: none; }
+      .mobile-tabs { display: grid; }
+
       .header-inner {
-        padding: 12px max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px));
+        min-height: 48px;
+        padding: 8px max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px));
         flex-wrap: wrap;
         gap: 8px;
       }
@@ -345,9 +434,13 @@
         justify-content: flex-start;
       }
       .header-actions {
+        display: none;
         width: 100%;
         flex-wrap: wrap;
         gap: 8px;
+      }
+      body[data-mtab="status"] .header-actions {
+        display: flex;
       }
       .tv-select {
         flex: 1 1 160px;
@@ -361,18 +454,93 @@
         min-width: 0;
         font-size: 16px;
       }
+
+      main {
+        display: flex;
+        flex-direction: column;
+        padding: 8px max(10px, env(safe-area-inset-right, 0px)) 8px max(10px, env(safe-area-inset-left, 0px));
+        gap: 0;
+      }
+
+      /* Remote tab: full-height fit with zero scrolling */
+      body[data-mtab="remote"] .right-col { display: none; }
+      body[data-mtab="remote"] .remote-card { display: flex; flex: 1; height: 100%; width: 100%; }
+      body[data-mtab="remote"] .remote-card > .card-hdr { display: none; }
+
+      /* Apps tab */
+      body[data-mtab="apps"] .remote-card { display: none; }
+      body[data-mtab="apps"] .status-card { display: none; }
+      body[data-mtab="apps"] .right-col { display: flex; flex: 1; width: 100%; }
+      body[data-mtab="apps"] .apps-card { display: flex; flex: 1; width: 100%; }
+
+      /* Status tab */
+      body[data-mtab="status"] .remote-card { display: none; }
+      body[data-mtab="status"] .apps-card { display: none; }
+      body[data-mtab="status"] .right-col { display: flex; flex: 1; width: 100%; overflow-y: auto; }
+      body[data-mtab="status"] .status-card { display: block; width: 100%; }
+
+      .remote-body {
+        gap: 4px;
+        padding: 6px 8px;
+        justify-content: space-between;
+      }
+      .key-group {
+        padding: 2px;
+        gap: 3px;
+      }
+      .rkey {
+        height: 36px;
+        font-size: 11px;
+        gap: 2px;
+      }
+      .rkey svg.icon {
+        width: 14px;
+        height: 14px;
+      }
+      .rkey.is-row {
+        height: 28px;
+      }
+      .dpad-well {
+        padding: 4px 0;
+        min-height: 112px;
+      }
+      .dpad {
+        max-height: 176px;
+        max-width: 176px;
+        padding: 6px;
+      }
+      .dpad-ok {
+        width: 96%;
+        height: 96%;
+        font-size: 12px;
+      }
+      .inputs-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 4px;
+      }
+      .input-key {
+        height: 28px;
+        padding: 0 6px;
+        font-size: 11px;
+        justify-content: center;
+      }
+      .input-key .ik-port {
+        display: none;
+      }
+      .sleep-group button {
+        height: 26px;
+        font-size: 11px;
+      }
+      .section-hdr {
+        margin-bottom: 2px;
+        font-size: 11px;
+      }
     }
 
     @media (max-width: 680px) {
       .text-input, .search-input, .tv-select { font-size: 16px; }
-      .btn, .text-input, .ip-group { height: 40px; }
+      .header-actions .btn, .text-input, .ip-group { height: 40px; }
       .apps-grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
-      .dpad { width: 220px; height: 220px; }
-      .dpad-ok { width: 72px; height: 72px; }
-      .rkey { height: 48px; }
-      .rkey.is-row { height: 40px; }
-      .input-key { height: 40px; }
-      .sleep-group button { height: 36px; }
       .drawer {
         width: 100vw;
         max-width: 100vw;
@@ -473,16 +641,21 @@
       text-overflow: ellipsis;
     }
 
-    /* Remote Control Panel — matte graphite shell with recessed keycaps */
+    /* Remote Control Panel — matte graphite shell with recessed tactile keycaps */
     .remote-body {
+      flex: 1;
+      min-height: 0;
       display: flex;
       flex-direction: column;
+      justify-content: space-between;
       gap: 8px;
       padding: 12px;
       background: var(--bg-deep);
+      overflow: hidden;
     }
 
     .key-group {
+      flex-shrink: 0;
       display: grid;
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -490,7 +663,7 @@
       background: #0a0a0b;
       padding: 4px;
       gap: 4px;
-      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.55);
     }
 
     .key-group-3 { grid-template-columns: repeat(3, 1fr); }
@@ -502,12 +675,12 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
-      height: 40px;
+      gap: 3px;
+      height: 44px;
       line-height: 1.1;
-      border: 1px solid rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.06);
       border-radius: var(--radius-sm);
-      background: linear-gradient(180deg, #242427 0%, #1c1c1e 100%);
+      background: linear-gradient(180deg, #26262a 0%, #1c1c1f 100%);
       color: var(--text);
       font-size: 12px;
       font-weight: 500;
@@ -515,20 +688,20 @@
       user-select: none;
       -webkit-user-select: none;
       touch-action: pan-y;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px 0 #0a0a0b;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 3px 0 #0a0a0b, 0 4px 8px rgba(0, 0, 0, 0.32);
       transform: translateY(0);
-      transition: transform 100ms var(--ease), box-shadow 100ms var(--ease), background-color 120ms var(--ease), border-color 120ms var(--ease), color 120ms var(--ease);
+      transition: transform 65ms var(--ease), box-shadow 65ms var(--ease), background-color 80ms var(--ease), border-color 80ms var(--ease), color 80ms var(--ease);
     }
 
     .rkey:hover {
-      background: linear-gradient(180deg, #2b2b2e 0%, #222225 100%);
-      border-color: rgba(255, 255, 255, 0.12);
+      background: linear-gradient(180deg, #2e2e33 0%, #232327 100%);
+      border-color: rgba(255, 255, 255, 0.14);
     }
     .rkey.pressed {
-      transform: translateY(2px);
-      background: #161618;
-      border-color: rgba(237, 237, 237, 0.28);
-      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.7);
+      transform: translateY(2.5px) scale(0.975);
+      background: linear-gradient(180deg, #141416 0%, #1c1c1f 100%);
+      border-color: rgba(237, 237, 237, 0.36);
+      box-shadow: inset 0 3px 7px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(237, 237, 237, 0.18), 0 0 10px rgba(237, 237, 237, 0.10);
       color: #ffffff;
     }
     .rkey:focus-visible { outline: 2px solid var(--roku-fg); outline-offset: -2px; }
@@ -536,71 +709,78 @@
     .rkey.is-row {
       flex-direction: row;
       gap: 6px;
-      height: 32px;
+      height: 36px;
       font-size: 12px;
     }
 
     .rkey.is-roku {
       background: linear-gradient(180deg, var(--roku-hi) 0%, var(--roku) 100%);
-      border-color: rgba(216, 180, 254, 0.20);
+      border-color: rgba(216, 180, 254, 0.24);
       color: #ffffff;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20), 0 2px 0 #2e1244;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 3px 0 #2e1244, 0 4px 10px rgba(0, 0, 0, 0.38);
     }
     .rkey.is-roku:hover { background: linear-gradient(180deg, #894ab6 0%, #71349e 100%); }
     .rkey.is-roku.pressed {
-      background: var(--roku-deep);
-      border-color: rgba(216, 180, 254, 0.6);
-      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6);
+      background: linear-gradient(180deg, #3e1959 0%, #57257c 100%);
+      border-color: var(--roku-fg);
+      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.68), 0 0 0 1px var(--roku-fg), 0 0 12px rgba(168, 85, 247, 0.38);
     }
 
     .rkey.is-danger {
-      background: linear-gradient(180deg, rgba(229, 72, 77, 0.26) 0%, rgba(160, 42, 46, 0.22) 100%);
-      border-color: rgba(229, 72, 77, 0.22);
-      color: #f8b4b4;
-      box-shadow: inset 0 1px 0 rgba(255, 220, 220, 0.10), 0 2px 0 #240c0d;
+      background: linear-gradient(180deg, rgba(229, 72, 77, 0.30) 0%, rgba(153, 27, 27, 0.26) 100%);
+      border-color: rgba(229, 72, 77, 0.24);
+      color: #fecaca;
+      box-shadow: inset 0 1px 0 rgba(255, 210, 210, 0.12), 0 3px 0 #240c0d, 0 4px 8px rgba(0, 0, 0, 0.32);
     }
-    .rkey.is-danger:hover { background: linear-gradient(180deg, rgba(229, 72, 77, 0.34) 0%, rgba(160, 42, 46, 0.30) 100%); }
+    .rkey.is-danger:hover { background: linear-gradient(180deg, rgba(229, 72, 77, 0.40) 0%, rgba(153, 27, 27, 0.34) 100%); }
     .rkey.is-danger.pressed {
-      background: rgba(120, 28, 30, 0.65);
-      border-color: rgba(229, 72, 77, 0.7);
-      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.65);
+      background: linear-gradient(180deg, rgba(127, 29, 29, 0.65) 0%, rgba(185, 28, 28, 0.50) 100%);
+      border-color: #f87171;
+      box-shadow: inset 0 3px 7px rgba(0, 0, 0, 0.72), 0 0 0 1px #f87171, 0 0 12px rgba(229, 72, 77, 0.34);
       color: #ffffff;
     }
 
-    /* Sculpted Roku Purple Circular D-pad (the single bright object) */
+    /* Sculpted Roku Purple Circular D-pad with directional tilt press */
     .dpad-well {
+      flex: 1;
+      min-height: 164px;
       display: flex;
+      align-items: center;
       justify-content: center;
-      padding: 12px 0;
+      padding: 10px 0;
       background: #0a0a0b;
       border: 1px solid var(--border);
       border-radius: 10px;
-      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.5);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55);
       perspective: 520px;
+      overflow: hidden;
     }
 
     .dpad {
       position: relative;
-      width: 184px;
-      height: 184px;
+      height: 100%;
+      width: auto;
+      max-height: 224px;
+      max-width: 224px;
+      aspect-ratio: 1 / 1;
       border-radius: 50%;
       background: linear-gradient(160deg, var(--roku-hi) 0%, var(--roku) 50%, var(--roku-deep) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       display: grid;
-      grid-template-columns: 1fr 64px 1fr;
-      grid-template-rows: 1fr 64px 1fr;
+      grid-template-columns: 1fr 34% 1fr;
+      grid-template-rows: 1fr 34% 1fr;
       align-items: center;
       justify-items: center;
       padding: 8px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 0 #2e1244, 0 10px 20px rgba(0, 0, 0, 0.45);
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.20), 0 6px 0 #2e1244, 0 12px 22px rgba(0, 0, 0, 0.52);
       transform: translateY(0) rotateX(0deg) rotateY(0deg);
-      transition: transform 100ms var(--ease), box-shadow 100ms var(--ease);
+      transition: transform 75ms var(--ease), box-shadow 75ms var(--ease);
     }
 
-    .dpad.tilt-up { transform: translateY(1px) rotateX(8deg); }
-    .dpad.tilt-down { transform: translateY(2px) rotateX(-8deg); }
-    .dpad.tilt-left { transform: translateY(1px) rotateY(-8deg); }
-    .dpad.tilt-right { transform: translateY(1px) rotateY(8deg); }
+    .dpad.tilt-up { transform: translateY(1px) rotateX(9deg); box-shadow: inset 0 3px 6px rgba(0,0,0,0.28), 0 5px 0 #2e1244, 0 10px 18px rgba(0,0,0,0.48); }
+    .dpad.tilt-down { transform: translateY(2px) rotateX(-9deg); box-shadow: inset 0 1px 4px rgba(0,0,0,0.25), 0 4px 0 #2e1244, 0 8px 16px rgba(0,0,0,0.48); }
+    .dpad.tilt-left { transform: translateY(1px) rotateY(-9deg); box-shadow: inset 0 2px 5px rgba(0,0,0,0.25), 0 5px 0 #2e1244, 0 10px 18px rgba(0,0,0,0.48); }
+    .dpad.tilt-right { transform: translateY(1px) rotateY(9deg); box-shadow: inset 0 2px 5px rgba(0,0,0,0.25), 0 5px 0 #2e1244, 0 10px 18px rgba(0,0,0,0.48); }
 
     .dpad-btn {
       width: 100%;
@@ -616,18 +796,19 @@
       user-select: none;
       -webkit-user-select: none;
       touch-action: pan-y;
-      transition: background-color 100ms var(--ease), transform 100ms var(--ease), border-color 100ms var(--ease);
+      transition: background-color 75ms var(--ease), color 75ms var(--ease), transform 65ms var(--ease), box-shadow 75ms var(--ease), border-color 75ms var(--ease);
     }
 
-    .dpad-btn:hover { background: rgba(255, 255, 255, 0.12); color: #ffffff; }
+    .dpad-btn:hover { background: rgba(255, 255, 255, 0.14); color: #ffffff; }
     .dpad-btn.pressed {
-      transform: scale(0.92);
-      background: rgba(20, 8, 30, 0.55);
-      border-color: rgba(216, 180, 254, 0.55);
-      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65);
+      transform: scale(0.90);
+      background: rgba(24, 9, 36, 0.62);
+      border-color: rgba(216, 180, 254, 0.72);
+      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.75), 0 0 12px rgba(216, 180, 254, 0.40);
+      color: #ffffff;
     }
     .dpad-btn:focus-visible { outline: 2px solid #ffffff; outline-offset: -2px; }
-    .dpad-btn svg.icon { width: 20px; height: 20px; stroke-width: 1.75; }
+    .dpad-btn svg.icon { width: 20px; height: 20px; stroke-width: 2; }
 
     .dpad-up { grid-column: 2; grid-row: 1; }
     .dpad-left { grid-column: 1; grid-row: 2; }
@@ -637,30 +818,30 @@
     .dpad-ok {
       grid-column: 2;
       grid-row: 2;
-      width: 60px;
-      height: 60px;
+      width: 96%;
+      height: 96%;
       border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.20);
-      background: linear-gradient(180deg, #2c2536 0%, #17131e 100%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: linear-gradient(180deg, #322a3d 0%, #17131e 100%);
       color: #ffffff;
       font-size: 13px;
       font-weight: 600;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.04em;
       cursor: pointer;
       user-select: none;
       -webkit-user-select: none;
       touch-action: pan-y;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 3px 0 #0c0912;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 4px 0 #0c0912, 0 6px 12px rgba(0, 0, 0, 0.50);
       transform: translateY(0);
-      transition: background-color 100ms var(--ease), border-color 100ms var(--ease), transform 100ms var(--ease), box-shadow 100ms var(--ease);
+      transition: background-color 75ms var(--ease), border-color 75ms var(--ease), transform 65ms var(--ease), box-shadow 75ms var(--ease);
     }
 
-    .dpad-ok:hover { background: linear-gradient(180deg, #362e42 0%, #1f1928 100%); border-color: rgba(255, 255, 255, 0.30); }
+    .dpad-ok:hover { background: linear-gradient(180deg, #3d334b 0%, #1f1928 100%); border-color: rgba(255, 255, 255, 0.34); }
     .dpad-ok.pressed {
-      transform: translateY(2px) scale(0.96);
-      background: #120e18;
-      border-color: rgba(216, 180, 254, 0.65);
-      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.75);
+      transform: translateY(3px) scale(0.94);
+      background: linear-gradient(180deg, #100c16 0%, #1d1626 100%);
+      border-color: var(--roku-fg);
+      box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.85), 0 0 0 1px var(--roku-fg), 0 0 14px rgba(216, 180, 254, 0.45);
       color: var(--roku-fg);
     }
     .dpad-ok:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
@@ -735,9 +916,10 @@
 
     .input-key:hover { background: var(--surface-2); border-color: var(--border-strong); }
     .input-key.pressed {
-      transform: scale(0.98);
-      background: var(--bg-deep);
-      border-color: rgba(216, 180, 254, 0.45);
+      transform: translateY(2px) scale(0.97);
+      background: #0e0e10;
+      border-color: rgba(216, 180, 254, 0.60);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.8), 0 0 0 1px var(--roku-bd), 0 0 8px rgba(168, 85, 247, 0.28);
     }
     .input-key.active {
       border-color: var(--roku-bd);
@@ -759,14 +941,6 @@
     }
 
     .input-key.active .ik-port { color: var(--roku-fg); opacity: 0.85; }
-
-    /* Right Column */
-    .right-col {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      min-width: 0;
-    }
 
     /* Now Playing Bar */
     .now-row {
@@ -922,8 +1096,6 @@
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
       gap: 8px;
-      max-height: 440px;
-      overflow-y: auto;
     }
 
     .app-tile {
@@ -1240,11 +1412,59 @@
       justify-content: flex-end;
     }
 
-    /* Dockable Inspector Drawer */
-    .app-shell {
-      transition: margin-right 240ms var(--ease);
+    /* Right-edge Inspector Pull Tab */
+    .drawer-rail {
+      position: fixed;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 46;
+      width: 24px;
+      padding: 12px 0;
+      gap: 8px;
+      border-radius: var(--radius) 0 0 var(--radius);
+      border: 1px solid var(--border-strong);
+      border-right: none;
+      background: var(--surface);
+      color: var(--text-2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: right 240ms var(--ease), width 140ms var(--ease), background-color 140ms var(--ease), color 140ms var(--ease);
     }
 
+    body.drawer-open .drawer-rail {
+      right: min(var(--drawer-w), 96vw);
+    }
+
+    .drawer-rail:hover {
+      width: 28px;
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .drawer-rail-lbl {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      line-height: 1;
+    }
+
+    .drawer-rail svg.icon {
+      width: 14px;
+      height: 14px;
+      transition: transform 200ms var(--ease);
+    }
+
+    body.drawer-open .drawer-rail svg.icon {
+      transform: rotate(180deg);
+    }
+
+    /* Dockable Inspector Drawer */
     @media (min-width: 1120px) {
       body.drawer-open .app-shell {
         margin-right: var(--drawer-w);
@@ -1399,9 +1619,69 @@
     }
 
     #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Final mobile remote fit overrides (placed after base rules for cascade) */
+    @media (max-width: 900px) {
+      .remote-body {
+        gap: 6px;
+        padding: 8px;
+        justify-content: space-between;
+      }
+      .key-group {
+        padding: 3px;
+        gap: 3px;
+      }
+      .rkey {
+        height: 40px;
+        font-size: 11px;
+        gap: 2px;
+      }
+      .rkey svg.icon {
+        width: 15px;
+        height: 15px;
+      }
+      .rkey.is-row {
+        height: 30px;
+      }
+      .dpad-well {
+        padding: 6px 0;
+        min-height: 120px;
+      }
+      .dpad {
+        max-height: 184px;
+        max-width: 184px;
+        padding: 6px;
+      }
+      .dpad-ok {
+        width: 96%;
+        height: 96%;
+        font-size: 12px;
+      }
+      .inputs-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 4px;
+      }
+      .input-key {
+        height: 30px;
+        padding: 0 6px;
+        font-size: 11.5px;
+        justify-content: center;
+      }
+      .input-key .ik-port {
+        display: none;
+      }
+      .sleep-group button {
+        height: 28px;
+        font-size: 11px;
+      }
+      .section-hdr {
+        margin-bottom: 3px;
+        font-size: 11px;
+      }
+    }
   </style>
 </head>
-<body>
+<body data-mtab="remote">
   <div class="app-shell">
   <header>
     <div class="header-inner">
@@ -1433,7 +1713,7 @@
 
   <main>
     <!-- LEFT: Tactile Remote Card -->
-    <section class="card" aria-label="Remote control">
+    <section class="card remote-card" aria-label="Remote control">
       <div class="card-hdr">
         <div class="card-title-wrap">
           <h2 class="card-title">Remote control</h2>
@@ -1577,7 +1857,7 @@
     <!-- RIGHT: Status KPI Strip, Apps Grid, Device Info Table -->
     <div class="right-col">
       <!-- Now Playing + KPI Strip + Text Input -->
-      <section class="card">
+      <section class="card status-card">
         <div class="card-hdr">
           <div class="card-title-wrap">
             <h2 class="card-title">Status &amp; playback</h2>
@@ -1651,7 +1931,7 @@
       </section>
 
       <!-- Apps Card (Print Log Toolbar style) -->
-      <section class="card">
+      <section class="card apps-card">
         <div class="card-hdr">
           <div class="card-title-wrap">
             <h2 class="card-title">Apps &amp; inputs</h2>
@@ -1677,7 +1957,33 @@
       </section>
     </div>
   </main>
+
+  <!-- Mobile Bottom Tab Bar (visible <= 900px) -->
+  <nav class="mobile-tabs" aria-label="Mobile navigation">
+    <button type="button" class="mtab active" data-mtab="remote">
+      <svg class="icon" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><circle cx="12" cy="9" r="3"/><circle cx="10" cy="16" r="0.8"/><circle cx="14" cy="16" r="0.8"/></svg>
+      <span>Remote</span>
+    </button>
+    <button type="button" class="mtab" data-mtab="apps">
+      <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span>Apps</span>
+    </button>
+    <button type="button" class="mtab" data-mtab="status">
+      <svg class="icon" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 18v3"/></svg>
+      <span>Status</span>
+    </button>
+    <button type="button" class="mtab" id="mobileInspectorTab">
+      <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+      <span>Inspector</span>
+    </button>
+  </nav>
   </div>
+
+  <!-- Slide-out edge pull tab -->
+  <button class="drawer-rail" id="drawerRailBtn" type="button" title="Open Inspector" aria-label="Open Inspector">
+    <svg class="icon" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+    <span class="drawer-rail-lbl" id="drawerRailLbl">Inspector</span>
+  </button>
 
   <!-- Slide-out Inspector Sidebar (Command Log, Device Info, Shortcuts & Stats) -->
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
@@ -2873,6 +3179,10 @@
       document.body.classList.toggle("drawer-open", open);
       $("inspectorDrawer").classList.toggle("open", open);
       $("drawerBackdrop").classList.toggle("open", open);
+      const lbl = open ? "Close Inspector" : "Inspector";
+      $("drawerRailLbl").textContent = lbl;
+      $("drawerRailBtn").title = lbl;
+      $("drawerRailBtn").setAttribute("aria-label", lbl);
       $("openDrawerBtn").classList.toggle("btn-selected", open);
       localStorage.setItem("roku_drawer_open", open ? "1" : "0");
       if (open) renderLog();
@@ -2881,7 +3191,22 @@
     $("openDrawerBtn").addEventListener("click", () => {
       setDrawerOpen(!$("inspectorDrawer").classList.contains("open"));
     });
+    $("drawerRailBtn").addEventListener("click", () => {
+      setDrawerOpen(!$("inspectorDrawer").classList.contains("open"));
+    });
     $("closeDrawerBtn").addEventListener("click", () => setDrawerOpen(false));
+
+    // Mobile bottom tabs
+    document.querySelectorAll(".mtab[data-mtab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tab = btn.dataset.mtab;
+        document.body.dataset.mtab = tab;
+        document.querySelectorAll(".mtab[data-mtab]").forEach((b) => b.classList.toggle("active", b === btn));
+      });
+    });
+    $("mobileInspectorTab").addEventListener("click", () => {
+      setDrawerOpen(!$("inspectorDrawer").classList.contains("open"));
+    });
     $("drawerBackdrop").addEventListener("click", () => setDrawerOpen(false));
 
     document.querySelectorAll(".drawer-tab").forEach((tab) => {
