@@ -20,6 +20,12 @@
       --accent-fg: #36e875;
       --accent-bg: rgba(0, 174, 66, 0.14);
       --accent-bd: rgba(0, 174, 66, 0.42);
+      --roku: #662d91;
+      --roku-hi: #7b3fa8;
+      --roku-deep: #4e2170;
+      --roku-fg: #d8b4fe;
+      --roku-bd: rgba(168, 85, 247, 0.42);
+      --roku-bg: rgba(102, 45, 145, 0.24);
       --warn-fg: #fbbf24;
       --warn-bg: rgba(229, 160, 13, 0.14);
       --warn-bd: rgba(229, 160, 13, 0.38);
@@ -147,6 +153,12 @@
       color: var(--warn-fg);
       background: var(--warn-bg);
       border-color: var(--warn-bd);
+    }
+
+    .badge.roku {
+      color: var(--roku-fg);
+      background: var(--roku-bg);
+      border-color: var(--roku-bd);
     }
 
     .header-actions {
@@ -389,20 +401,21 @@
       text-overflow: ellipsis;
     }
 
-    /* Remote Control Panel */
+    /* Remote Control Panel — matte Roku hardware coloring */
     .remote-body {
       display: flex;
       flex-direction: column;
       gap: 12px;
       padding: 14px;
+      background: #101216;
     }
 
     .key-group {
       display: grid;
-      border: 1px solid var(--border-strong);
+      border: 1px solid rgba(255, 255, 255, 0.11);
       border-radius: var(--radius);
       overflow: hidden;
-      background: var(--bg);
+      background: #0b0c0f;
     }
 
     .key-group-3 { grid-template-columns: repeat(3, 1fr); }
@@ -416,9 +429,9 @@
       gap: 4px;
       height: 46px;
       border: none;
-      border-right: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      background: #1a1c22;
+      color: #f3f4f6;
       font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
@@ -428,9 +441,9 @@
     }
 
     .rkey:last-child { border-right: none; }
-    .rkey:hover { background: var(--surface-3); }
-    .rkey:active, .rkey.pressed { background: #2d3442; }
-    .rkey:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    .rkey:hover { background: #252831; }
+    .rkey:active, .rkey.pressed { background: #2f3340; }
+    .rkey:focus-visible { outline: 2px solid var(--roku-hi); outline-offset: -2px; }
 
     .rkey.is-row {
       flex-direction: row;
@@ -439,38 +452,49 @@
       font-size: 12px;
     }
 
-    .rkey.is-accent {
-      background: var(--accent-bg);
-      color: var(--accent-fg);
+    .rkey.is-roku {
+      background: var(--roku);
+      color: #ffffff;
     }
-    .rkey.is-accent:hover { background: rgba(0, 174, 66, 0.22); }
+    .rkey.is-roku:hover { background: var(--roku-hi); }
+    .rkey.is-roku:active, .rkey.is-roku.pressed { background: var(--roku-deep); }
 
-    .rkey.is-danger { color: var(--err-fg); }
-    .rkey.is-danger:hover { background: var(--err-bg); }
+    .rkey.is-accent {
+      background: #22252d;
+      color: #ffffff;
+    }
+    .rkey.is-accent:hover { background: #2d313b; }
 
-    /* Tactile Circular D-pad */
+    .rkey.is-danger {
+      background: rgba(185, 28, 28, 0.22);
+      color: #fca5a5;
+    }
+    .rkey.is-danger:hover { background: rgba(185, 28, 28, 0.36); color: #fecaca; }
+
+    /* Authentic Roku Purple Circular D-pad */
     .dpad-well {
       display: flex;
       justify-content: center;
-      padding: 12px 0;
-      background: var(--strip);
-      border: 1px solid var(--border);
+      padding: 14px 0;
+      background: #0d0e12;
+      border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: var(--radius);
     }
 
     .dpad {
       position: relative;
-      width: 212px;
-      height: 212px;
+      width: 214px;
+      height: 214px;
       border-radius: 50%;
-      background: var(--surface-2);
-      border: 1px solid var(--border-strong);
+      background: linear-gradient(160deg, var(--roku-hi) 0%, var(--roku) 48%, var(--roku-deep) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       display: grid;
-      grid-template-columns: 1fr 72px 1fr;
-      grid-template-rows: 1fr 72px 1fr;
+      grid-template-columns: 1fr 74px 1fr;
+      grid-template-rows: 1fr 74px 1fr;
       align-items: center;
       justify-items: center;
       padding: 8px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 6px 18px rgba(0, 0, 0, 0.45);
     }
 
     .dpad-btn {
@@ -478,7 +502,7 @@
       height: 100%;
       border: none;
       background: transparent;
-      color: var(--text-2);
+      color: rgba(255, 255, 255, 0.92);
       border-radius: 50%;
       display: flex;
       align-items: center;
@@ -489,10 +513,10 @@
       transition: background 100ms var(--ease), color 100ms var(--ease), transform 70ms var(--ease);
     }
 
-    .dpad-btn:hover { background: rgba(255, 255, 255, 0.06); color: var(--text); }
-    .dpad-btn:active, .dpad-btn.pressed { transform: scale(0.92); background: rgba(255, 255, 255, 0.11); color: var(--text); }
-    .dpad-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-    .dpad-btn svg.icon { width: 19px; height: 19px; }
+    .dpad-btn:hover { background: rgba(255, 255, 255, 0.12); color: #ffffff; }
+    .dpad-btn:active, .dpad-btn.pressed { transform: scale(0.92); background: rgba(0, 0, 0, 0.22); }
+    .dpad-btn:focus-visible { outline: 2px solid #ffffff; outline-offset: -2px; }
+    .dpad-btn svg.icon { width: 20px; height: 20px; stroke-width: 2.2; }
 
     .dpad-up { grid-column: 2; grid-row: 1; }
     .dpad-left { grid-column: 1; grid-row: 2; }
@@ -502,23 +526,51 @@
     .dpad-ok {
       grid-column: 2;
       grid-row: 2;
-      width: 68px;
-      height: 68px;
+      width: 70px;
+      height: 70px;
       border-radius: 50%;
-      border: 1px solid var(--border-strong);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: linear-gradient(180deg, #272230 0%, #17131e 100%);
+      color: #ffffff;
+      font-size: 13px;
       font-weight: 700;
       letter-spacing: 0.05em;
       cursor: pointer;
       user-select: none;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
       transition: background 100ms var(--ease), border-color 100ms var(--ease), transform 70ms var(--ease);
     }
 
-    .dpad-ok:hover { background: var(--surface-3); border-color: rgba(255, 255, 255, 0.28); }
-    .dpad-ok:active, .dpad-ok.pressed { transform: scale(0.94); border-color: var(--accent); color: var(--accent-fg); }
-    .dpad-ok:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .dpad-ok:hover { background: linear-gradient(180deg, #322a3f 0%, #1e1828 100%); border-color: rgba(255, 255, 255, 0.32); }
+    .dpad-ok:active, .dpad-ok.pressed { transform: scale(0.94); border-color: var(--roku-fg); }
+    .dpad-ok:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+
+    /* Sleep Timer Bar */
+    .sleep-group {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .sleep-group button {
+      border: none;
+      border-right: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-2);
+      height: 28px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--font-mono);
+      cursor: pointer;
+      transition: background 100ms var(--ease), color 100ms var(--ease);
+    }
+
+    .sleep-group button:last-child { border-right: none; }
+    .sleep-group button:hover { background: var(--surface-2); color: var(--text); }
+    .sleep-group button.active { background: var(--roku-bg); color: var(--roku-fg); }
 
     .section-hdr {
       display: flex;
@@ -887,6 +939,87 @@
       border-radius: var(--radius);
     }
 
+    /* Command Log Table (Bambu Hub Print Log style) */
+    .log-wrap {
+      max-height: 270px;
+      overflow-y: auto;
+      overflow-x: auto;
+    }
+
+    .log-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .log-table th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      text-align: left;
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-3);
+      padding: 7px 12px;
+      background: var(--strip);
+      border-bottom: 1px solid var(--border-strong);
+      white-space: nowrap;
+    }
+
+    .log-table td {
+      padding: 6px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    .log-table tr:hover td { background: rgba(255, 255, 255, 0.03); }
+    .log-table td.mono { font-family: var(--font-mono); }
+    .log-table td.cmd-col {
+      font-family: var(--font-mono);
+      white-space: normal;
+      word-break: break-word;
+      max-width: 340px;
+    }
+
+    .log-type {
+      display: inline-flex;
+      align-items: center;
+      height: 18px;
+      padding: 0 6px;
+      border-radius: 3px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-2);
+    }
+
+    .log-type.key { color: var(--roku-fg); background: var(--roku-bg); border-color: var(--roku-bd); }
+    .log-type.app { color: #93c5fd; background: rgba(59, 130, 246, 0.14); border-color: rgba(59, 130, 246, 0.36); }
+    .log-type.text { color: var(--warn-fg); background: var(--warn-bg); border-color: var(--warn-bd); }
+    .log-type.scan { color: var(--accent-fg); background: var(--accent-bg); border-color: var(--accent-bd); }
+
+    .log-status-ok { color: var(--accent-fg); font-family: var(--font-mono); font-weight: 600; }
+    .log-status-err { color: var(--err-fg); font-family: var(--font-mono); font-weight: 600; }
+
+    .log-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--text-2);
+      cursor: pointer;
+      user-select: none;
+    }
+    .log-check input { accent-color: var(--accent); cursor: pointer; }
+
     /* Discover Modal */
     .modal-backdrop {
       position: fixed;
@@ -947,6 +1080,158 @@
       justify-content: flex-end;
     }
 
+    /* Slide-out Inspector Drawer (Spool Shelf style) */
+    .drawer-rail {
+      position: fixed;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 35;
+      width: 22px;
+      height: 84px;
+      border-radius: 4px 0 0 4px;
+      border: 1px solid var(--border-strong);
+      border-right: none;
+      background: var(--surface);
+      color: var(--text-3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: width 140ms var(--ease), background 140ms var(--ease), color 140ms var(--ease);
+    }
+
+    .drawer-rail:hover {
+      width: 28px;
+      background: var(--surface-2);
+      color: var(--accent-fg);
+    }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(0, 0, 0, 0.52);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms var(--ease);
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 45;
+      width: 500px;
+      max-width: 96vw;
+      background: var(--surface);
+      border-left: 1px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 220ms var(--ease);
+      box-shadow: -12px 0 36px rgba(0, 0, 0, 0.5);
+    }
+
+    .drawer.open { transform: translateX(0); }
+
+    .drawer-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 14px;
+      height: 52px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      flex-shrink: 0;
+    }
+
+    .drawer-tabs {
+      display: flex;
+      gap: 2px;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--strip);
+      flex-shrink: 0;
+    }
+
+    .drawer-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 12px;
+      border-radius: var(--radius);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-2);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 120ms var(--ease), color 120ms var(--ease), border-color 120ms var(--ease);
+    }
+
+    .drawer-tab:hover { background: var(--surface-2); color: var(--text); }
+    .drawer-tab.active {
+      background: var(--accent-bg);
+      border-color: var(--accent-bd);
+      color: var(--accent-fg);
+    }
+
+    .drawer-pane {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .drawer-pane.active { display: flex; }
+
+    .drawer .log-wrap {
+      flex: 1;
+      max-height: none;
+      overflow-y: auto;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      border-bottom: 1px solid var(--border);
+      background: var(--strip);
+    }
+
+    .stats-cell {
+      padding: 12px 14px;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .stats-cell:nth-child(2n) { border-right: none; }
+    .stats-cell:nth-last-child(-n+2) { border-bottom: none; }
+
+    .shortcuts-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .shortcuts-table td {
+      padding: 8px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .shortcuts-table tr:last-child td { border-bottom: none; }
+    .shortcuts-table td:last-child { color: var(--text-2); text-align: right; }
+
     /* Toast */
     #toast {
       position: fixed;
@@ -977,6 +1262,7 @@
         <span id="connDot" class="status-dot"></span>
         <span id="tvName" class="brand-title">Roku TV</span>
         <span id="powerBadge" class="badge">OFFLINE</span>
+        <span id="sleepBadge" class="badge roku" style="display:none;">SLEEP --:--</span>
       </div>
 
       <div class="header-actions">
@@ -989,6 +1275,11 @@
           <input type="text" id="tvIp" placeholder="192.168.1.100" aria-label="TV IP address" />
           <button class="btn btn-primary" id="saveIpBtn" type="button">Connect</button>
         </div>
+        <button class="btn" id="openDrawerBtn" type="button" title="Open Inspector (Log, Device Info, Shortcuts)">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+          Inspector
+          <span id="drawerErrDot" class="status-dot offline" style="display:none;width:6px;height:6px;"></span>
+        </button>
       </div>
     </div>
   </header>
@@ -1024,7 +1315,7 @@
             <svg class="icon" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
             <span>Back</span>
           </button>
-          <button class="rkey is-accent" data-key="Home" type="button" title="Home (H)">
+          <button class="rkey is-roku" data-key="Home" type="button" title="Home (H)">
             <svg class="icon" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
             <span>Home</span>
           </button>
@@ -1072,7 +1363,7 @@
             <svg class="icon" viewBox="0 0 24 24"><polygon points="11 19 2 12 11 5 11 19"/><polygon points="22 19 13 12 22 5 22 19"/></svg>
             <span>Rev</span>
           </button>
-          <button class="rkey is-accent" data-key="Play" type="button" title="Play / Pause (Space)">
+          <button class="rkey is-roku" data-key="Play" type="button" title="Play / Pause (Space)">
             <svg class="icon" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
             <span>Play</span>
           </button>
@@ -1117,6 +1408,20 @@
             <button class="input-key" data-key="InputHDMI4" type="button"><span class="ik-name">HDMI 4</span><span class="ik-port">HDMI4</span></button>
             <button class="input-key" data-key="InputTuner" type="button"><span class="ik-name">Live TV</span><span class="ik-port">DTV</span></button>
             <button class="input-key" data-key="InputAV1" type="button"><span class="ik-name">AV</span><span class="ik-port">AV1</span></button>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-hdr">
+            <span>Sleep Timer</span>
+            <span id="sleepHint" style="font-family:var(--font-mono);color:var(--roku-fg);"></span>
+          </div>
+          <div class="sleep-group" id="sleepGroup" role="group" aria-label="Sleep timer">
+            <button type="button" data-min="0" class="active">Off</button>
+            <button type="button" data-min="15">15m</button>
+            <button type="button" data-min="30">30m</button>
+            <button type="button" data-min="60">60m</button>
+            <button type="button" data-min="90">90m</button>
           </div>
         </div>
       </div>
@@ -1191,17 +1496,6 @@
               <svg class="icon" viewBox="0 0 24 24"><polyline points="9 10 4 15 9 20"/><path d="M20 4v7a4 4 0 0 1-4 4H4"/></svg>
             </button>
           </div>
-          <div class="kbd-row" aria-label="Keyboard shortcuts">
-            <span class="kbd-item"><kbd>Arrows</kbd> Move</span>
-            <span class="kbd-item"><kbd>Enter</kbd> OK</span>
-            <span class="kbd-item"><kbd>Esc</kbd> Back</span>
-            <span class="kbd-item"><kbd>Space</kbd> Play</span>
-            <span class="kbd-item"><kbd>-</kbd><kbd>=</kbd> Vol</span>
-            <span class="kbd-item"><kbd>M</kbd> Mute</span>
-            <span class="kbd-item"><kbd>H</kbd> Home</span>
-            <span class="kbd-item"><kbd>I</kbd> Info</span>
-            <span class="kbd-item"><kbd>R</kbd> Replay</span>
-          </div>
         </div>
       </section>
 
@@ -1229,23 +1523,125 @@
           </div>
         </div>
       </section>
-
-      <!-- Device Info Table -->
-      <section class="card">
-        <div class="card-hdr">
-          <h2 class="card-title">Device Info</h2>
-          <button class="btn btn-sm btn-ghost" id="toggleInfoBtn" type="button">Show</button>
-        </div>
-        <div id="infoWrap" style="display:none;">
-          <table class="info-table"><tbody id="infoBody"></tbody></table>
-          <div id="shareBox" class="share-strip" style="display:none;">
-            <span>Open from another Mac or phone on the same Wi-Fi</span>
-            <code id="shareUrl">--</code>
-          </div>
-        </div>
-      </section>
     </div>
   </main>
+
+  <!-- Slide-out edge handle -->
+  <button class="drawer-rail" id="drawerRailBtn" type="button" title="Open Inspector sidebar" aria-label="Open Inspector sidebar">
+    <svg class="icon" style="width:14px;height:14px;" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+  </button>
+
+  <!-- Slide-out Inspector Sidebar (Command Log, Device Info, Shortcuts & Stats) -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="inspectorDrawer" aria-label="Inspector sidebar">
+    <div class="drawer-hdr">
+      <div class="card-title-wrap">
+        <h2 class="card-title">Inspector</h2>
+        <span id="logCount" class="badge">0 EVENTS</span>
+      </div>
+      <button class="btn btn-sm btn-ghost btn-icon" id="closeDrawerBtn" type="button" aria-label="Close Inspector">
+        <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="drawer-tabs" role="tablist">
+      <button type="button" class="drawer-tab active" data-dtab="log">Command Log</button>
+      <button type="button" class="drawer-tab" data-dtab="device">Device Info</button>
+      <button type="button" class="drawer-tab" data-dtab="controls">Shortcuts</button>
+    </div>
+
+    <!-- Tab 1: Persistent Local Command Log -->
+    <div class="drawer-pane active" data-dpane="log">
+      <div class="apps-toolbar" style="justify-content:space-between;flex-wrap:wrap;gap:6px;">
+        <div class="btn-group" id="logFilterGroup" role="tablist" aria-label="Filter command log">
+          <button type="button" class="active" data-lfilter="all">All</button>
+          <button type="button" data-lfilter="key">Keys</button>
+          <button type="button" data-lfilter="app">Apps</button>
+          <button type="button" data-lfilter="text">Text</button>
+          <button type="button" data-lfilter="err">Errors</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:4px;">
+          <button class="btn btn-sm" id="copyLogBtn" type="button">Copy JSON</button>
+          <button class="btn btn-sm btn-ghost" id="clearLogBtn" type="button">Clear</button>
+        </div>
+      </div>
+      <div class="apps-toolbar" style="justify-content:space-between;">
+        <label class="log-check">
+          <input type="checkbox" id="logIncludePolls" />
+          <span>Include background polls</span>
+        </label>
+        <span class="badge" id="logLastMs">-- ms</span>
+      </div>
+      <div class="log-wrap">
+        <table class="log-table">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Type</th>
+              <th>Command</th>
+              <th>Status</th>
+              <th style="text-align:right;">ms</th>
+            </tr>
+          </thead>
+          <tbody id="logBody">
+            <tr><td colspan="5" class="empty-state" style="padding:20px;">Commands are saved locally on this Mac</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Tab 2: Device Info & Share -->
+    <div class="drawer-pane" data-dpane="device">
+      <div class="stats-grid">
+        <div class="stats-cell">
+          <div class="kpi-lbl">Commands Logged</div>
+          <div class="kpi-val" id="statTotalCmds">0</div>
+        </div>
+        <div class="stats-cell">
+          <div class="kpi-lbl">Errors</div>
+          <div class="kpi-val" id="statTotalErrs">0</div>
+        </div>
+        <div class="stats-cell">
+          <div class="kpi-lbl">Avg Latency</div>
+          <div class="kpi-val" id="statAvgMs">--</div>
+        </div>
+        <div class="stats-cell">
+          <div class="kpi-lbl">Saved TVs</div>
+          <div class="kpi-val" id="statSavedTvs">0</div>
+        </div>
+      </div>
+      <table class="info-table"><tbody id="infoBody"></tbody></table>
+      <div id="shareBox" class="share-strip" style="display:none;margin-top:auto;">
+        <span>Open from another Mac or phone on Wi-Fi</span>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <code id="shareUrl">--</code>
+          <button class="btn btn-sm" id="copyShareBtn" type="button">Copy</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 3: Keyboard Shortcuts & Local Storage -->
+    <div class="drawer-pane" data-dpane="controls">
+      <table class="shortcuts-table">
+        <tbody>
+          <tr><td><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd></td><td>Navigate D-pad</td></tr>
+          <tr><td><kbd>Enter</kbd></td><td>OK / Select</td></tr>
+          <tr><td><kbd>Esc</kbd> / <kbd>Backspace</kbd></td><td>Back</td></tr>
+          <tr><td><kbd>Space</kbd></td><td>Play / Pause</td></tr>
+          <tr><td><kbd>-</kbd> / <kbd>=</kbd></td><td>Volume down / up</td></tr>
+          <tr><td><kbd>M</kbd></td><td>Mute</td></tr>
+          <tr><td><kbd>H</kbd></td><td>Home</td></tr>
+          <tr><td><kbd>I</kbd></td><td>Info / Options</td></tr>
+          <tr><td><kbd>R</kbd></td><td>Instant Replay</td></tr>
+          <tr><td><kbd>⌘R</kbd></td><td>Reload app window</td></tr>
+        </tbody>
+      </table>
+      <div class="share-strip" style="margin-top:auto;">
+        <span style="color:var(--text-3);">All logs, pins, and TVs stay strictly on this Mac.</span>
+        <button class="btn btn-sm" id="resetLocalBtn" type="button">Reset local data</button>
+      </div>
+    </div>
+  </aside>
 
   <!-- Discover TV Modal -->
   <div class="modal-backdrop" id="discoverModal" role="dialog" aria-modal="true" aria-labelledby="discoverTitle">
@@ -1281,6 +1677,18 @@
     let activeAppId = null;
     let activeUiLocation = null;
     let pollTimer = null;
+    const LOG_STORAGE_KEY = "roku_cmd_log";
+    let cmdLog = [];
+    try {
+      const saved = JSON.parse(localStorage.getItem(LOG_STORAGE_KEY) || "[]");
+      if (Array.isArray(saved)) {
+        cmdLog = saved.map((e) => ({ ...e, ts: new Date(e.ts) })).filter((e) => !isNaN(e.ts));
+      }
+    } catch {}
+    let logFilter = "all";
+    let includePolls = false;
+    let sleepEndsAt = 0;
+    let sleepTimer = null;
     const failedIcons = new Set();
     const parser = new DOMParser();
 
@@ -1327,6 +1735,133 @@
       if (d > 0) return `${d}d ${h}h ${m}m`;
       if (h > 0) return `${h}h ${m}m`;
       return `${m}m`;
+    }
+
+    function currentTvLabel() {
+      const match = savedTVs.find((t) => t.ip === tvIp);
+      return match ? match.name : (tvIp || "--");
+    }
+
+    function formatLogTime(d) {
+      const base = d.toLocaleTimeString([], { hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      return `${base}.${String(d.getMilliseconds()).padStart(3, "0")}`;
+    }
+
+    function saveCmdLog() {
+      try {
+        localStorage.setItem(LOG_STORAGE_KEY, JSON.stringify(cmdLog.slice(0, 250).map((e) => ({ ...e, ts: e.ts.toISOString() }))));
+      } catch {}
+    }
+
+    function addLogEntry({ type, command, status, ok, ms, detail }) {
+      const entry = {
+        ts: new Date(),
+        type,
+        command,
+        tv: currentTvLabel(),
+        status: status || (ok ? "200 OK" : "ERR"),
+        ok: Boolean(ok),
+        ms: Number.isFinite(ms) ? Math.round(ms) : null,
+        detail: detail || "",
+      };
+      cmdLog.unshift(entry);
+      if (cmdLog.length > 250) cmdLog.length = 250;
+      saveCmdLog();
+      if (entry.ms !== null && type !== "poll") {
+        $("logLastMs").textContent = `${entry.ms} ms`;
+      }
+      renderLog();
+    }
+
+    function renderStats() {
+      const nonPoll = cmdLog.filter((e) => e.type !== "poll");
+      const errs = cmdLog.filter((e) => !e.ok);
+      const msItems = nonPoll.filter((e) => Number.isFinite(e.ms) && e.ms > 0);
+      const avg = msItems.length
+        ? `${Math.round(msItems.reduce((a, b) => a + b.ms, 0) / msItems.length)} ms`
+        : "--";
+      $("statTotalCmds").textContent = nonPoll.length;
+      $("statTotalErrs").textContent = errs.length;
+      $("statTotalErrs").className = "kpi-val " + (errs.length > 0 ? "is-err" : "");
+      $("statAvgMs").textContent = avg;
+      $("statSavedTvs").textContent = savedTVs.length;
+      $("drawerErrDot").style.display = errs.length > 0 ? "inline-block" : "none";
+    }
+
+    function renderLog() {
+      renderStats();
+      const filtered = cmdLog.filter((e) => {
+        if (!includePolls && e.type === "poll" && logFilter !== "err") return false;
+        if (logFilter === "all") return true;
+        if (logFilter === "err") return !e.ok;
+        return e.type === logFilter;
+      });
+      $("logCount").textContent = `${filtered.length} ${filtered.length === 1 ? "EVENT" : "EVENTS"}`;
+      const tbody = $("logBody");
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="empty-state" style="padding:20px;">No matching commands yet</td></tr>';
+        return;
+      }
+      tbody.innerHTML = filtered.slice(0, 120).map((e) => `
+        <tr>
+          <td class="mono" style="color:var(--text-2);">${escapeHtml(formatLogTime(e.ts))}</td>
+          <td><span class="log-type ${escapeHtml(e.type)}">${escapeHtml(e.type.toUpperCase())}</span></td>
+          <td class="cmd-col" title="${escapeHtml(e.tv)}">${escapeHtml(e.command)}${e.detail ? ` <span style="color:var(--text-3);">— ${escapeHtml(e.detail)}</span>` : ""}</td>
+          <td><span class="${e.ok ? "log-status-ok" : "log-status-err"}">${escapeHtml(e.status)}</span></td>
+          <td class="mono" style="text-align:right;color:var(--text-2);">${e.ms !== null ? `${e.ms}` : "--"}</td>
+        </tr>
+      `).join("");
+    }
+
+    function updateSleepUI() {
+      const badge = $("sleepBadge");
+      const hint = $("sleepHint");
+      if (!sleepEndsAt) {
+        badge.style.display = "none";
+        hint.textContent = "";
+        return;
+      }
+      const remSec = Math.max(0, Math.ceil((sleepEndsAt - Date.now()) / 1000));
+      const h = Math.floor(remSec / 3600);
+      const m = Math.floor((remSec % 3600) / 60);
+      const s = remSec % 60;
+      const txt = h > 0
+        ? `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`
+        : `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      badge.textContent = `SLEEP ${txt}`;
+      badge.style.display = "inline-flex";
+      hint.textContent = txt;
+    }
+
+    function setSleepTimer(minutes) {
+      clearInterval(sleepTimer);
+      sleepTimer = null;
+      $("sleepGroup").querySelectorAll("button").forEach((b) => {
+        b.classList.toggle("active", Number(b.dataset.min) === minutes);
+      });
+      if (!minutes) {
+        sleepEndsAt = 0;
+        updateSleepUI();
+        toast("Sleep timer off");
+        return;
+      }
+      sleepEndsAt = Date.now() + minutes * 60 * 1000;
+      updateSleepUI();
+      addLogEntry({ type: "key", command: `SleepTimer set (${minutes}m)`, status: "ARMED", ok: true, ms: 0 });
+      toast(`Sleep timer set for ${minutes} min`);
+      sleepTimer = setInterval(() => {
+        if (Date.now() >= sleepEndsAt) {
+          clearInterval(sleepTimer);
+          sleepTimer = null;
+          sleepEndsAt = 0;
+          $("sleepGroup").querySelectorAll("button").forEach((b) => b.classList.toggle("active", Number(b.dataset.min) === 0));
+          updateSleepUI();
+          sendKey("PowerOff");
+          toast("Sleep timer fired — PowerOff sent");
+        } else {
+          updateSleepUI();
+        }
+      }, 1000);
     }
 
     function api(path, method = "GET") {
@@ -1436,13 +1971,35 @@
         toast("Connect to a TV first");
         return;
       }
+      const t0 = performance.now();
+      const path = `/keypress/${encodeURIComponent(key)}`;
       try {
-        const res = await api(`/keypress/${encodeURIComponent(key)}`, "POST");
+        const res = await api(path, "POST");
+        const ms = performance.now() - t0;
+        addLogEntry({
+          type: "key",
+          command: `POST ${path}`,
+          status: `${res.status} ${res.statusText || (res.ok ? "OK" : "ERR")}`.trim(),
+          ok: res.ok,
+          ms,
+          detail: key,
+        });
         if (!res.ok) throw new Error();
         if (["Home", "Power", "PowerOn", "PowerOff", "Select"].includes(key) || key.startsWith("Input")) {
           setTimeout(pollStatus, 700);
         }
-      } catch {
+      } catch (err) {
+        const ms = performance.now() - t0;
+        if (!cmdLog[0] || cmdLog[0].command !== `POST ${path}`) {
+          addLogEntry({
+            type: "key",
+            command: `POST ${path}`,
+            status: "FAILED",
+            ok: false,
+            ms,
+            detail: err && err.message ? err.message : key,
+          });
+        }
         toast(`Could not send ${key}`);
       }
     }
@@ -1450,22 +2007,53 @@
     async function sendText(text) {
       if (!text || !tvIp) return;
       toast(`Sending ${text.length} characters`);
+      const t0 = performance.now();
+      let sent = 0;
       for (const ch of text) {
         try {
-          await api(`/keypress/Lit_${encodeURIComponent(ch)}`, "POST");
+          const res = await api(`/keypress/Lit_${encodeURIComponent(ch)}`, "POST");
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          sent++;
           await new Promise((r) => setTimeout(r, 30));
-        } catch {
+        } catch (err) {
+          addLogEntry({
+            type: "text",
+            command: `Type "${text}"`,
+            status: "PARTIAL",
+            ok: false,
+            ms: performance.now() - t0,
+            detail: `${sent}/${text.length} chars (${err && err.message || "error"})`,
+          });
           toast("Text sending interrupted");
           return;
         }
       }
+      addLogEntry({
+        type: "text",
+        command: `Type "${text}"`,
+        status: "200 OK",
+        ok: true,
+        ms: performance.now() - t0,
+        detail: `${sent} chars`,
+      });
       $("textInput").value = "";
       toast("Text sent");
     }
 
     async function launchApp(id, name) {
+      const t0 = performance.now();
+      const path = `/launch/${encodeURIComponent(id)}`;
       try {
-        const res = await api(`/launch/${encodeURIComponent(id)}`, "POST");
+        const res = await api(path, "POST");
+        const ms = performance.now() - t0;
+        addLogEntry({
+          type: "app",
+          command: `POST ${path}`,
+          status: `${res.status} ${res.statusText || (res.ok ? "OK" : "ERR")}`.trim(),
+          ok: res.ok,
+          ms,
+          detail: name,
+        });
         if (!res.ok) throw new Error();
         toast(`Opening ${name}`);
         setTimeout(pollStatus, 900);
@@ -1547,12 +2135,14 @@
 
     async function pollStatus() {
       if (!tvIp) return;
+      const t0 = performance.now();
       try {
         const [devRes, appRes, mediaRes] = await Promise.all([
           api("/query/device-info"),
           api("/query/active-app"),
           api("/query/media-player"),
         ]);
+        const pollMs = performance.now() - t0;
         if (!devRes.ok) {
           const errText = (await devRes.text().catch(() => "")).trim();
           throw new Error(errText || `HTTP ${devRes.status}`);
@@ -1642,7 +2232,23 @@
         }
         populateInfo(devDoc);
         $("lastPoll").textContent = new Date().toLocaleTimeString([], { hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        addLogEntry({
+          type: "poll",
+          command: "GET /query/{device-info,active-app,media-player}",
+          status: "200 OK",
+          ok: true,
+          ms: pollMs,
+          detail: `${displayTitle} (${state})`,
+        });
       } catch (err) {
+        addLogEntry({
+          type: "poll",
+          command: "GET /query/device-info",
+          status: "ERR",
+          ok: false,
+          ms: performance.now() - t0,
+          detail: err && err.message ? err.message : "offline",
+        });
         const dot = $("connDot");
         dot.classList.remove("online");
         dot.classList.add("offline");
@@ -1707,10 +2313,19 @@
     async function runDiscovery() {
       const list = $("deviceList");
       list.innerHTML = '<div class="empty-state">Scanning your Wi-Fi network…</div>';
+      const t0 = performance.now();
       try {
         const res = await fetch("/discover");
         const data = await res.json();
         const devices = data.devices || [];
+        addLogEntry({
+          type: "scan",
+          command: "GET /discover",
+          status: `${res.status} OK`,
+          ok: res.ok,
+          ms: performance.now() - t0,
+          detail: `${devices.length} found`,
+        });
         if (devices.length === 0) {
           list.innerHTML = '<div class="empty-state">No Roku TVs found automatically. Enter the TV IP address in the top bar.</div>';
           return;
@@ -1796,6 +2411,10 @@
     document.addEventListener("keydown", (e) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+      if ($("inspectorDrawer").classList.contains("open")) {
+        if (e.key === "Escape") setDrawerOpen(false);
+        return;
+      }
       if ($("discoverModal").classList.contains("open")) {
         if (e.key === "Escape") $("discoverModal").classList.remove("open");
         return;
@@ -1831,11 +2450,33 @@
       toast("Refreshed");
     });
 
-    $("toggleInfoBtn").addEventListener("click", () => {
-      const wrap = $("infoWrap");
-      const open = wrap.style.display === "none";
-      wrap.style.display = open ? "block" : "none";
-      $("toggleInfoBtn").textContent = open ? "Hide" : "Show";
+    function setDrawerOpen(open) {
+      $("inspectorDrawer").classList.toggle("open", open);
+      $("drawerBackdrop").classList.toggle("open", open);
+      if (open) renderLog();
+    }
+
+    $("openDrawerBtn").addEventListener("click", () => setDrawerOpen(true));
+    $("drawerRailBtn").addEventListener("click", () => setDrawerOpen(true));
+    $("closeDrawerBtn").addEventListener("click", () => setDrawerOpen(false));
+    $("drawerBackdrop").addEventListener("click", () => setDrawerOpen(false));
+
+    document.querySelectorAll(".drawer-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const target = tab.dataset.dtab;
+        document.querySelectorAll(".drawer-tab").forEach((t) => t.classList.toggle("active", t === tab));
+        document.querySelectorAll(".drawer-pane").forEach((p) => p.classList.toggle("active", p.dataset.dpane === target));
+      });
+    });
+
+    $("resetLocalBtn").addEventListener("click", () => {
+      localStorage.removeItem(LOG_STORAGE_KEY);
+      localStorage.removeItem("roku_fav_apps");
+      cmdLog = [];
+      favIds = new Set();
+      renderLog();
+      renderApps();
+      toast("Local data cleared");
     });
 
     $("tvSelect").addEventListener("change", (e) => {
@@ -1859,6 +2500,51 @@
       if (e.target === $("discoverModal")) $("discoverModal").classList.remove("open");
     });
 
+    // Sleep timer buttons
+    $("sleepGroup").querySelectorAll("button").forEach((btn) => {
+      btn.addEventListener("click", () => setSleepTimer(Number(btn.dataset.min)));
+    });
+
+    // Copy Wi-Fi share link
+    $("copyShareBtn").addEventListener("click", async () => {
+      const url = $("shareUrl").textContent.trim();
+      if (!url || url === "--") return;
+      try {
+        await navigator.clipboard.writeText(url);
+        toast("Share link copied");
+      } catch {
+        toast("Select and copy the URL");
+      }
+    });
+
+    // Command log controls
+    $("logFilterGroup").querySelectorAll("button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        logFilter = btn.dataset.lfilter;
+        $("logFilterGroup").querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
+        renderLog();
+      });
+    });
+    $("logIncludePolls").addEventListener("change", (e) => {
+      includePolls = e.target.checked;
+      renderLog();
+    });
+    $("clearLogBtn").addEventListener("click", () => {
+      cmdLog = [];
+      saveCmdLog();
+      renderLog();
+      toast("Log cleared");
+    });
+    $("copyLogBtn").addEventListener("click", async () => {
+      try {
+        const json = JSON.stringify(cmdLog.map((e) => ({ ...e, ts: e.ts.toISOString() })), null, 2);
+        await navigator.clipboard.writeText(json);
+        toast(`Copied ${cmdLog.length} log entries`);
+      } catch {
+        toast("Could not copy log");
+      }
+    });
+
     // Boot
     (async () => {
       $("nowIcon").innerHTML = TV_FALLBACK_ICON;
@@ -1877,6 +2563,7 @@
       } catch {}
 
       renderTvSelect();
+      renderLog();
       $("tvIp").value = tvIp;
       await Promise.all([pollStatus(), loadApps()]);
       pollTimer = setInterval(pollStatus, 3000);

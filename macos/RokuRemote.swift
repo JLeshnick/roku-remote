@@ -260,9 +260,11 @@ final class LocalRokuServer {
     }
 
     func stop() {
-        if listenFD >= 0 {
-            close(listenFD)
-            listenFD = -1
+        let fd = listenFD
+        listenFD = -1
+        if fd >= 0 {
+            Darwin.shutdown(fd, SHUT_RDWR)
+            close(fd)
         }
         session.invalidateAndCancel()
     }
@@ -439,8 +441,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         true
     }
 
+    func windowWillClose(_ notification: Notification) {
+        server?.stop()
+        NSApp.terminate(nil)
+    }
+
     func applicationWillTerminate(_ notification: Notification) {
         server?.stop()
+        exit(0)
     }
 
     private func setupMenus() {
