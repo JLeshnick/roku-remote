@@ -1080,32 +1080,81 @@
       justify-content: flex-end;
     }
 
-    /* Slide-out Inspector Drawer (Spool Shelf style) */
+    /* Slide-out Dockable Inspector Sidebar (Spool Shelf style) */
+    :root {
+      --drawer-w: 460px;
+    }
+
+    body {
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      transition: margin-right 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (min-width: 1120px) {
+      body.drawer-open .app-shell {
+        margin-right: var(--drawer-w);
+      }
+      body.drawer-open .drawer-backdrop {
+        opacity: 0;
+        pointer-events: none;
+      }
+    }
+
     .drawer-rail {
       position: fixed;
       right: 0;
       top: 50%;
       transform: translateY(-50%);
-      z-index: 35;
-      width: 22px;
-      height: 84px;
+      z-index: 46;
+      width: 24px;
+      padding: 12px 0;
+      gap: 6px;
       border-radius: 4px 0 0 4px;
       border: 1px solid var(--border-strong);
       border-right: none;
       background: var(--surface);
-      color: var(--text-3);
+      color: var(--text-2);
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      padding: 0;
-      transition: width 140ms var(--ease), background 140ms var(--ease), color 140ms var(--ease);
+      box-shadow: -2px 0 8px rgba(0, 0, 0, 0.25);
+      transition: right 240ms cubic-bezier(0.22, 1, 0.36, 1), width 140ms var(--ease), background 140ms var(--ease), color 140ms var(--ease);
+    }
+
+    body.drawer-open .drawer-rail {
+      right: min(var(--drawer-w), 96vw);
     }
 
     .drawer-rail:hover {
       width: 28px;
       background: var(--surface-2);
       color: var(--accent-fg);
+    }
+
+    .drawer-rail-lbl {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      line-height: 1;
+    }
+
+    .drawer-rail svg.icon {
+      width: 13px;
+      height: 13px;
+      transition: transform 200ms var(--ease);
+    }
+
+    body.drawer-open .drawer-rail svg.icon {
+      transform: rotate(180deg);
     }
 
     .drawer-backdrop {
@@ -1129,15 +1178,15 @@
       right: 0;
       bottom: 0;
       z-index: 45;
-      width: 500px;
+      width: var(--drawer-w);
       max-width: 96vw;
       background: var(--surface);
       border-left: 1px solid var(--border-strong);
       display: flex;
       flex-direction: column;
       transform: translateX(100%);
-      transition: transform 220ms var(--ease);
-      box-shadow: -12px 0 36px rgba(0, 0, 0, 0.5);
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: -8px 0 28px rgba(0, 0, 0, 0.35);
     }
 
     .drawer.open { transform: translateX(0); }
@@ -1256,6 +1305,7 @@
   </style>
 </head>
 <body>
+  <div class="app-shell">
   <header>
     <div class="header-inner">
       <div class="brand">
@@ -1525,10 +1575,12 @@
       </section>
     </div>
   </main>
+  </div>
 
-  <!-- Slide-out edge handle -->
-  <button class="drawer-rail" id="drawerRailBtn" type="button" title="Open Inspector sidebar" aria-label="Open Inspector sidebar">
-    <svg class="icon" style="width:14px;height:14px;" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+  <!-- Slide-out edge handle (matches Spool Shelf rail) -->
+  <button class="drawer-rail" id="drawerRailBtn" type="button" title="Open Inspector" aria-label="Open Inspector">
+    <svg class="icon" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+    <span class="drawer-rail-lbl" id="drawerRailLbl">Open Inspector</span>
   </button>
 
   <!-- Slide-out Inspector Sidebar (Command Log, Device Info, Shortcuts & Stats) -->
@@ -2451,13 +2503,24 @@
     });
 
     function setDrawerOpen(open) {
+      document.body.classList.toggle("drawer-open", open);
       $("inspectorDrawer").classList.toggle("open", open);
       $("drawerBackdrop").classList.toggle("open", open);
+      const lbl = open ? "Close Inspector" : "Open Inspector";
+      $("drawerRailLbl").textContent = lbl;
+      $("drawerRailBtn").title = lbl;
+      $("drawerRailBtn").setAttribute("aria-label", lbl);
+      $("openDrawerBtn").classList.toggle("btn-primary", open);
+      localStorage.setItem("roku_drawer_open", open ? "1" : "0");
       if (open) renderLog();
     }
 
-    $("openDrawerBtn").addEventListener("click", () => setDrawerOpen(true));
-    $("drawerRailBtn").addEventListener("click", () => setDrawerOpen(true));
+    $("openDrawerBtn").addEventListener("click", () => {
+      setDrawerOpen(!$("inspectorDrawer").classList.contains("open"));
+    });
+    $("drawerRailBtn").addEventListener("click", () => {
+      setDrawerOpen(!$("inspectorDrawer").classList.contains("open"));
+    });
     $("closeDrawerBtn").addEventListener("click", () => setDrawerOpen(false));
     $("drawerBackdrop").addEventListener("click", () => setDrawerOpen(false));
 
@@ -2564,6 +2627,9 @@
 
       renderTvSelect();
       renderLog();
+      if (localStorage.getItem("roku_drawer_open") === "1") {
+        setDrawerOpen(true);
+      }
       $("tvIp").value = tvIp;
       await Promise.all([pollStatus(), loadApps()]);
       pollTimer = setInterval(pollStatus, 3000);
