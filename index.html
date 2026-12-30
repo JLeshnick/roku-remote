@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Roku Remote</title>
+  <style>
+    :root {
+      --bg: #0f0f10;
+      --surface: #171719;
+      --surface-2: #1f1f22;
+      --surface-3: #28282c;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #f3f3f4;
+      --text-2: #a9a9b2;
+      --text-3: #70707a;
+      --accent: #f3f3f4;
+      --accent-ink: #0f0f10;
+      --brand: #a78bfa;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    button, input {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    svg.icon {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(15, 15, 16, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-3);
+      flex-shrink: 0;
+      transition: background 200ms var(--ease);
+    }
+
+    .status-dot.online { background: var(--ok); }
+    .status-dot.offline { background: var(--danger); }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-meta {
+      font-size: 12px;
+      color: var(--text-3);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tv-select {
+      height: 32px;
+      padding: 0 28px 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a9a9b2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 8px center;
+      color: var(--text);
+      font-size: 13px;
+      font-family: inherit;
+      appearance: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+      outline: none;
+      max-width: 190px;
+      display: none;
+    }
+
+    .tv-select:hover { border-color: var(--border-strong); }
+    .tv-select:focus { border-color: var(--border-strong); }
+
+    .ip-group {
+      display: flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .ip-group input {
+      background: transparent;
+      border: none;
+      outline: none;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      width: 136px;
+      color: var(--text);
+    }
+
+    .ip-group input::placeholder { color: var(--text-3); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+      transition: background 140ms var(--ease), border-color 140ms var(--ease), transform 80ms var(--ease), color 140ms var(--ease);
+    }
+
+    .btn:hover { background: var(--surface-3); border-color: var(--border-strong); }
+    .btn:active { transform: scale(0.97); }
+    .btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: transparent;
+    }
+
+    .btn-primary:hover { background: #e2e2e5; border-color: transparent; }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--text-2);
+    }
+
+    .btn-ghost:hover { background: var(--surface-2); color: var(--text); border-color: transparent; }
+
+    .btn-sm { height: 28px; padding: 0 10px; font-size: 12px; border-radius: 6px; }
+    .btn-icon { width: 32px; padding: 0; }
+    .btn-icon.btn-sm { width: 28px; }
+
+    .btn-danger { color: var(--danger); }
+    .btn-danger:hover { background: rgba(248, 113, 113, 0.12); border-color: rgba(248, 113, 113, 0.25); }
+
+    /* Layout */
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 880px) {
+      main {
+        grid-template-columns: 1fr;
+        padding: 16px;
+      }
+      .header-inner { padding: 12px 16px; }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-2);
+    }
+
+    .panel-meta {
+      font-size: 12px;
+      color: var(--text-3);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Remote Column */
+    .remote {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .r-row {
+      display: grid;
+      gap: 8px;
+    }
+
+    .r-row-3 { grid-template-columns: repeat(3, 1fr); }
+    .r-row-2 { grid-template-columns: repeat(2, 1fr); }
+
+    .key {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 44px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+      transition: background 120ms var(--ease), border-color 120ms var(--ease), transform 70ms var(--ease), color 120ms var(--ease);
+    }
+
+    .key:hover { background: var(--surface-3); border-color: var(--border-strong); }
+    .key:active, .key.pressed { transform: scale(0.95); background: #303036; }
+    .key:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+    .key-row {
+      flex-direction: row;
+      gap: 6px;
+      height: 40px;
+      font-size: 13px;
+    }
+
+    .key-primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: transparent;
+    }
+
+    .key-primary:hover { background: #e2e2e5; border-color: transparent; }
+    .key-primary:active, .key-primary.pressed { background: #d4d4d8; }
+
+    .key-danger { color: var(--danger); }
+    .key-danger:hover { background: rgba(248, 113, 113, 0.12); border-color: rgba(248, 113, 113, 0.28); }
+
+    /* Circular tactile D-pad */
+    .dpad-wrap {
+      display: flex;
+      justify-content: center;
+      padding: 4px 0;
+    }
+
+    .dpad {
+      position: relative;
+      width: 224px;
+      height: 224px;
+      border-radius: 50%;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      display: grid;
+      grid-template-columns: 1fr 76px 1fr;
+      grid-template-rows: 1fr 76px 1fr;
+      align-items: center;
+      justify-items: center;
+      padding: 10px;
+    }
+
+    .dpad-btn {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text-2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+      transition: background 120ms var(--ease), color 120ms var(--ease), transform 70ms var(--ease);
+    }
+
+    .dpad-btn:hover { background: rgba(255, 255, 255, 0.06); color: var(--text); }
+    .dpad-btn:active, .dpad-btn.pressed { transform: scale(0.92); background: rgba(255, 255, 255, 0.1); color: var(--text); }
+    .dpad-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+    .dpad-btn svg.icon { width: 20px; height: 20px; }
+
+    .dpad-up { grid-column: 2; grid-row: 1; }
+    .dpad-left { grid-column: 1; grid-row: 2; }
+    .dpad-right { grid-column: 3; grid-row: 2; }
+    .dpad-down { grid-column: 2; grid-row: 3; }
+
+    .dpad-ok {
+      grid-column: 2;
+      grid-row: 2;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      user-select: none;
+      transition: background 120ms var(--ease), transform 70ms var(--ease), border-color 120ms var(--ease);
+    }
+
+    .dpad-ok:hover { background: var(--surface-3); border-color: rgba(255, 255, 255, 0.24); }
+    .dpad-ok:active, .dpad-ok.pressed { transform: scale(0.94); }
+    .dpad-ok:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 2px 0;
+    }
+
+    .sub-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-3);
+      margin-bottom: 8px;
+    }
+
+    /* Right Column */
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-width: 0;
+    }
+
+    /* Now Playing */
+    .now-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .now-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .now-icon {
+      width: 56px;
+      height: 42px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-3);
+    }
+
+    .now-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .now-text { min-width: 0; }
+
+    .now-title {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .now-sub {
+      font-size: 13px;
+      color: var(--text-2);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .state-tag {
+      font-size: 12px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--text-2);
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .state-tag.playing { color: var(--ok); border-color: rgba(52, 211, 153, 0.28); }
+
+    .progress-wrap {
+      margin-top: 12px;
+      display: none;
+    }
+
+    .progress-wrap.show { display: block; }
+
+    .progress-track {
+      height: 4px;
+      border-radius: 999px;
+      background: var(--surface-3);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--text);
+      border-radius: 999px;
+      transition: width 600ms linear;
+    }
+
+    .progress-times {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 6px;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--text-3);
+    }
+
+    /* Text Entry */
+    .type-section { margin-top: 16px; }
+
+    .type-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .input {
+      flex: 1;
+      height: 36px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0 12px;
+      font-size: 13px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 140ms var(--ease);
+    }
+
+    .input::placeholder { color: var(--text-3); }
+    .input:focus { border-color: var(--border-strong); }
+
+    /* Keyboard Shortcuts */
+    .kbd-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-3);
+    }
+
+    .kbd-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 4px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text-2);
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    /* Apps */
+    .apps-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search-input {
+      width: 180px;
+      height: 30px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0 10px;
+      font-size: 12px;
+      color: var(--text);
+      outline: none;
+    }
+
+    .search-input::placeholder { color: var(--text-3); }
+    .search-input:focus { border-color: var(--border-strong); }
+
+    .apps-section-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-3);
+      margin: 0 0 10px 0;
+    }
+
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 10px;
+    }
+
+    .apps-grid.all-apps {
+      max-height: 380px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .app-tile {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 8px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      text-align: center;
+      transition: background 140ms var(--ease), border-color 140ms var(--ease), transform 80ms var(--ease);
+    }
+
+    .app-tile:hover { background: var(--surface-2); border-color: var(--border-strong); }
+    .app-tile:active { transform: scale(0.97); }
+    .app-tile.active { border-color: var(--ok); background: rgba(52, 211, 153, 0.06); }
+
+    .app-tile img {
+      width: 76px;
+      height: 57px;
+      object-fit: cover;
+      border-radius: 6px;
+      background: var(--surface-2);
+      display: block;
+    }
+
+    .app-tile .app-name {
+      font-size: 12px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .fav-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: none;
+      background: rgba(15, 15, 16, 0.72);
+      color: var(--text-3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 120ms var(--ease), color 120ms var(--ease), background 120ms var(--ease);
+      padding: 0;
+    }
+
+    .app-tile:hover .fav-btn,
+    .fav-btn.is-fav { opacity: 1; }
+    .fav-btn.is-fav { color: var(--warn); }
+    .fav-btn:hover { background: rgba(15, 15, 16, 0.92); color: var(--text); }
+    .fav-btn svg.icon { width: 12px; height: 12px; }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      padding: 24px 12px;
+      text-align: center;
+      color: var(--text-3);
+      font-size: 13px;
+    }
+
+    /* Info Grid */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 10px;
+    }
+
+    .info-item {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .info-item .k { font-size: 11px; color: var(--text-3); }
+    .info-item .v {
+      font-size: 13px;
+      color: var(--text);
+      margin-top: 2px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      word-break: break-all;
+    }
+
+    /* Discover Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-head h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .device-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    .device-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      text-align: left;
+      transition: background 120ms var(--ease), border-color 120ms var(--ease);
+    }
+
+    .device-row:hover { background: var(--surface-2); border-color: var(--border-strong); }
+    .device-row.active { border-color: var(--ok); }
+    .device-name { font-size: 14px; font-weight: 500; color: var(--text); }
+    .device-sub { font-size: 12px; color: var(--text-3); font-family: var(--font-mono); margin-top: 2px; }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(8px);
+      background: var(--surface-3);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 160ms var(--ease), transform 160ms var(--ease);
+      z-index: 60;
+      white-space: nowrap;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Share banner inside Info */
+    .share-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .share-box .k { font-size: 12px; color: var(--text-2); }
+    .share-box code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text);
+      background: var(--surface-2);
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <span id="connDot" class="status-dot"></span>
+        <span id="tvName" class="brand-title">Roku TV</span>
+        <span id="powerBadge" class="brand-meta">Offline</span>
+      </div>
+
+      <div class="header-actions">
+        <select id="tvSelect" class="tv-select" aria-label="Switch TV"></select>
+        <button class="btn btn-sm" id="discoverBtn" type="button" title="Find Roku TVs on your Wi-Fi">
+          <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          Find TV
+        </button>
+        <div class="ip-group">
+          <input type="text" id="tvIp" placeholder="192.168.1.100" aria-label="TV IP address" />
+          <button class="btn btn-primary btn-sm" id="saveIpBtn" type="button">Connect</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- LEFT: Tactile Remote -->
+    <section class="panel remote" aria-label="Remote control">
+      <div class="r-row r-row-3">
+        <button class="key key-danger" data-key="PowerOff" type="button" title="Power off">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></svg>
+          <span>Off</span>
+        </button>
+        <button class="key" data-key="PowerOn" type="button" title="Power on">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></svg>
+          <span>On</span>
+        </button>
+        <button class="key" data-key="Power" type="button" title="Toggle power">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M7 16V4m0 0L3 8m4-4 4 4"/><path d="M17 8v12m0 0 4-4m-4 4-4-4"/></svg>
+          <span>Toggle</span>
+        </button>
+      </div>
+
+      <div class="r-row r-row-3">
+        <button class="key" data-key="Back" type="button" title="Back (Esc)">
+          <svg class="icon" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+          <span>Back</span>
+        </button>
+        <button class="key key-primary" data-key="Home" type="button" title="Home (H)">
+          <svg class="icon" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>Home</span>
+        </button>
+        <button class="key" data-key="Info" type="button" title="Options / Info (I)">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M12 2v20"/><path d="m17 5-5 7-5-7"/><path d="m17 19-5-7-5 7"/></svg>
+          <span>Info</span>
+        </button>
+      </div>
+
+      <div class="dpad-wrap">
+        <div class="dpad" role="group" aria-label="Directional pad">
+          <button class="dpad-btn dpad-up" data-key="Up" data-repeat="1" type="button" aria-label="Up">
+            <svg class="icon" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg>
+          </button>
+          <button class="dpad-btn dpad-left" data-key="Left" data-repeat="1" type="button" aria-label="Left">
+            <svg class="icon" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <button class="dpad-ok" data-key="Select" type="button" aria-label="OK">OK</button>
+          <button class="dpad-btn dpad-right" data-key="Right" data-repeat="1" type="button" aria-label="Right">
+            <svg class="icon" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+          <button class="dpad-btn dpad-down" data-key="Down" data-repeat="1" type="button" aria-label="Down">
+            <svg class="icon" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="r-row r-row-3">
+        <button class="key" data-key="InstantReplay" type="button" title="Instant replay (R)">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          <span>Replay</span>
+        </button>
+        <button class="key" data-key="Search" type="button" title="Search">
+          <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span>Search</span>
+        </button>
+        <button class="key" data-key="FindRemote" type="button" title="Ping physical remote">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          <span>Beep</span>
+        </button>
+      </div>
+
+      <div class="r-row r-row-3">
+        <button class="key" data-key="Rev" type="button" title="Rewind">
+          <svg class="icon" viewBox="0 0 24 24"><polygon points="11 19 2 12 11 5 11 19"/><polygon points="22 19 13 12 22 5 22 19"/></svg>
+          <span>Rev</span>
+        </button>
+        <button class="key key-primary" data-key="Play" type="button" title="Play / Pause (Space)">
+          <svg class="icon" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          <span>Play</span>
+        </button>
+        <button class="key" data-key="Fwd" type="button" title="Fast forward">
+          <svg class="icon" viewBox="0 0 24 24"><polygon points="13 19 22 12 13 5 13 19"/><polygon points="2 19 11 12 2 5 2 19"/></svg>
+          <span>Fwd</span>
+        </button>
+      </div>
+
+      <div class="r-row r-row-3">
+        <button class="key" data-key="VolumeDown" data-repeat="1" type="button" title="Volume down (-)">
+          <svg class="icon" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          <span>Vol -</span>
+        </button>
+        <button class="key" data-key="VolumeMute" type="button" title="Mute (M)">
+          <svg class="icon" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+          <span>Mute</span>
+        </button>
+        <button class="key" data-key="VolumeUp" data-repeat="1" type="button" title="Volume up (=)">
+          <svg class="icon" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <span>Vol +</span>
+        </button>
+      </div>
+
+      <div class="r-row r-row-2">
+        <button class="key key-row" data-key="ChannelDown" type="button">
+          <svg class="icon" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+          <span>Ch -</span>
+        </button>
+        <button class="key key-row" data-key="ChannelUp" type="button">
+          <svg class="icon" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg>
+          <span>Ch +</span>
+        </button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div>
+        <div class="sub-label">Inputs</div>
+        <div class="r-row r-row-3">
+          <button class="key key-row" data-key="InputHDMI1" type="button">HDMI 1</button>
+          <button class="key key-row" data-key="InputHDMI2" type="button">HDMI 2</button>
+          <button class="key key-row" data-key="InputHDMI3" type="button">HDMI 3</button>
+          <button class="key key-row" data-key="InputHDMI4" type="button">HDMI 4</button>
+          <button class="key key-row" data-key="InputTuner" type="button">Antenna</button>
+          <button class="key key-row" data-key="InputAV1" type="button">AV In</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: Now Playing, Keyboard, Apps, Info -->
+    <div class="right-col">
+      <section class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Now playing</h2>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span id="lastPoll" class="panel-meta">--</span>
+            <button class="btn btn-sm" id="refreshAllBtn" type="button">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+              Refresh
+            </button>
+          </div>
+        </div>
+
+        <div class="now-card">
+          <div class="now-left">
+            <div class="now-icon" id="nowIcon">
+              <svg class="icon" viewBox="0 0 24 24"><rect width="20" height="15" x="2" y="7" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg>
+            </div>
+            <div class="now-text">
+              <div class="now-title" id="nowTitle">Connecting to TV...</div>
+              <div class="now-sub" id="nowSub">Make sure your Mac and Roku TV are on the same Wi-Fi</div>
+            </div>
+          </div>
+          <span class="state-tag" id="playerState">idle</span>
+        </div>
+
+        <div class="progress-wrap" id="progressWrap">
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+          <div class="progress-times">
+            <span id="posTime">0:00</span>
+            <span id="durTime">0:00</span>
+          </div>
+        </div>
+
+        <div class="type-section">
+          <div class="sub-label">Type on TV</div>
+          <div class="type-row">
+            <input type="text" class="input" id="textInput" placeholder="Send text to a search or login box" aria-label="Text to send to TV" />
+            <button class="btn btn-primary" id="sendTextBtn" type="button">Send</button>
+            <button class="btn btn-icon" data-key="Backspace" type="button" title="Backspace">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg>
+            </button>
+            <button class="btn btn-icon" data-key="Enter" type="button" title="Enter">
+              <svg class="icon" viewBox="0 0 24 24"><polyline points="9 10 4 15 9 20"/><path d="M20 4v7a4 4 0 0 1-4 4H4"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="kbd-row" aria-label="Keyboard shortcuts">
+          <span class="kbd-item"><kbd>Arrows</kbd> Move</span>
+          <span class="kbd-item"><kbd>Enter</kbd> OK</span>
+          <span class="kbd-item"><kbd>Esc</kbd> Back</span>
+          <span class="kbd-item"><kbd>Space</kbd> Play</span>
+          <span class="kbd-item"><kbd>-</kbd><kbd>=</kbd> Vol</span>
+          <span class="kbd-item"><kbd>M</kbd> Mute</span>
+          <span class="kbd-item"><kbd>H</kbd> Home</span>
+          <span class="kbd-item"><kbd>I</kbd> Info</span>
+          <span class="kbd-item"><kbd>R</kbd> Replay</span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Apps <span id="appCount" class="panel-meta">0</span></h2>
+          <div class="apps-controls">
+            <input type="text" class="search-input" id="appSearch" placeholder="Filter apps" aria-label="Filter apps" />
+          </div>
+        </div>
+
+        <div id="favSection" style="display:none; margin-bottom:18px;">
+          <p class="apps-section-label">Pinned</p>
+          <div id="favGrid" class="apps-grid"></div>
+        </div>
+
+        <p class="apps-section-label" id="allAppsLabel" style="display:none;">All apps</p>
+        <div id="appsGrid" class="apps-grid all-apps">
+          <div class="empty-state">Connect to a Roku TV to load installed apps</div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head" style="margin-bottom:0;">
+          <h2 class="panel-title">Device info</h2>
+          <button class="btn btn-sm btn-ghost" id="toggleInfoBtn" type="button">Show</button>
+        </div>
+        <div id="infoWrap" style="display:none; margin-top:16px;">
+          <div id="infoGrid" class="info-grid"></div>
+          <div id="shareBox" class="share-box" style="display:none;">
+            <span class="k">Open from another Mac or phone on the same Wi-Fi</span>
+            <code id="shareUrl">--</code>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Discover TV Modal -->
+  <div class="modal-backdrop" id="discoverModal" role="dialog" aria-modal="true" aria-labelledby="discoverTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="discoverTitle">Find Roku TV</h3>
+        <button class="btn btn-sm btn-ghost btn-icon" id="closeModalBtn" type="button" aria-label="Close">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="deviceList" class="device-list">
+        <div class="empty-state">Scanning your Wi-Fi network...</div>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn btn-sm" id="rescanBtn" type="button">Scan again</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STAR_ICON = '<svg class="icon" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+
+    let tvIp = localStorage.getItem("roku_tv_ip") || "";
+    let savedTVs = JSON.parse(localStorage.getItem("roku_saved_tvs") || "[]");
+    let favIds = new Set(JSON.parse(localStorage.getItem("roku_fav_apps") || "[]"));
+    let apps = [];
+    let activeAppId = null;
+    let pollTimer = null;
+    const parser = new DOMParser();
+
+    const $ = (id) => document.getElementById(id);
+
+    function toast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove("show"), 1300);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function formatMs(raw) {
+      if (!raw) return "";
+      const match = String(raw).match(/(\d+)/);
+      if (!match) return "";
+      const totalSec = Math.floor(parseInt(match[1], 10) / 1000);
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      return h > 0
+        ? `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`
+        : `${m}:${String(s).padStart(2, "0")}`;
+    }
+
+    function parseMs(raw) {
+      const match = String(raw || "").match(/(\d+)/);
+      return match ? parseInt(match[1], 10) : 0;
+    }
+
+    function formatUptime(secStr) {
+      const s = parseInt(secStr, 10);
+      if (!Number.isFinite(s)) return secStr || "";
+      const d = Math.floor(s / 86400);
+      const h = Math.floor((s % 86400) / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      if (d > 0) return `${d}d ${h}h ${m}m`;
+      if (h > 0) return `${h}h ${m}m`;
+      return `${m}m`;
+    }
+
+    function api(path, method = "GET") {
+      return fetch(`/roku${path}?ip=${encodeURIComponent(tvIp)}`, { method });
+    }
+
+    function xmlText(doc, tag) {
+      const node = doc.querySelector(tag);
+      return node ? node.textContent.trim() : "";
+    }
+
+    async function sendKey(key) {
+      if (!tvIp) {
+        toast("Connect to a TV first");
+        return;
+      }
+      try {
+        const res = await api(`/keypress/${encodeURIComponent(key)}`, "POST");
+        if (!res.ok) throw new Error();
+        if (["Home", "Power", "PowerOn", "PowerOff", "Select"].includes(key) || key.startsWith("Input")) {
+          setTimeout(pollStatus, 700);
+        }
+      } catch {
+        toast(`Could not send ${key}`);
+      }
+    }
+
+    async function sendText(text) {
+      if (!text || !tvIp) return;
+      toast(`Sending ${text.length} characters`);
+      for (const ch of text) {
+        try {
+          await api(`/keypress/Lit_${encodeURIComponent(ch)}`, "POST");
+          await new Promise((r) => setTimeout(r, 30));
+        } catch {
+          toast("Text sending interrupted");
+          return;
+        }
+      }
+      $("textInput").value = "";
+      toast("Text sent");
+    }
+
+    async function launchApp(id, name) {
+      try {
+        const res = await api(`/launch/${encodeURIComponent(id)}`, "POST");
+        if (!res.ok) throw new Error();
+        toast(`Opening ${name}`);
+        setTimeout(pollStatus, 900);
+      } catch {
+        toast(`Could not open ${name}`);
+      }
+    }
+
+    function toggleFav(id, e) {
+      e.stopPropagation();
+      if (favIds.has(id)) favIds.delete(id);
+      else favIds.add(id);
+      localStorage.setItem("roku_fav_apps", JSON.stringify([...favIds]));
+      renderApps();
+    }
+
+    function createAppTile(app) {
+      const tile = document.createElement("div");
+      tile.className = "app-tile" + (app.id === activeAppId ? " active" : "");
+      tile.title = app.name;
+      const isFav = favIds.has(app.id);
+      tile.innerHTML = `
+        <button class="fav-btn ${isFav ? "is-fav" : ""}" type="button" aria-label="${isFav ? "Unpin" : "Pin"} ${escapeHtml(app.name)}" title="${isFav ? "Unpin" : "Pin to top"}">${STAR_ICON}</button>
+        <img src="/roku/query/icon/${encodeURIComponent(app.id)}?ip=${encodeURIComponent(tvIp)}" alt="" loading="lazy" />
+        <span class="app-name">${escapeHtml(app.name)}</span>
+      `;
+      tile.addEventListener("click", () => launchApp(app.id, app.name));
+      tile.querySelector(".fav-btn").addEventListener("click", (e) => toggleFav(app.id, e));
+      return tile;
+    }
+
+    function renderApps() {
+      const q = $("appSearch").value.trim().toLowerCase();
+      const filtered = apps.filter((a) => a.name.toLowerCase().includes(q));
+      $("appCount").textContent = filtered.length;
+
+      const favApps = filtered.filter((a) => favIds.has(a.id));
+      const favSection = $("favSection");
+      const favGrid = $("favGrid");
+      const allLabel = $("allAppsLabel");
+      const grid = $("appsGrid");
+
+      favGrid.innerHTML = "";
+      if (favApps.length > 0 && !q) {
+        favSection.style.display = "block";
+        allLabel.style.display = "block";
+        favApps.forEach((a) => favGrid.appendChild(createAppTile(a)));
+      } else {
+        favSection.style.display = "none";
+        allLabel.style.display = "none";
+      }
+
+      grid.innerHTML = "";
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="empty-state">${apps.length === 0 ? "Connect to a Roku TV to load installed apps" : "No matching apps"}</div>`;
+        return;
+      }
+      filtered.forEach((a) => grid.appendChild(createAppTile(a)));
+    }
+
+    function populateInfo(doc) {
+      const fields = [
+        ["Model", xmlText(doc, "model-name")],
+        ["Vendor", xmlText(doc, "vendor-name")],
+        ["OS version", `${xmlText(doc, "software-version")}.${xmlText(doc, "software-build")}`.replace(/^\./, "")],
+        ["Serial", xmlText(doc, "serial-number")],
+        ["Network", xmlText(doc, "network-type")],
+        ["Wi-Fi MAC", xmlText(doc, "wifi-mac")],
+        ["Uptime", formatUptime(xmlText(doc, "uptime"))],
+        ["Time zone", xmlText(doc, "time-zone-name")],
+        ["Power mode", xmlText(doc, "power-mode")],
+      ];
+      $("infoGrid").innerHTML = fields
+        .filter(([, v]) => v)
+        .map(([k, v]) => `<div class="info-item"><div class="k">${escapeHtml(k)}</div><div class="v">${escapeHtml(v)}</div></div>`)
+        .join("");
+    }
+
+    async function pollStatus() {
+      if (!tvIp) return;
+      try {
+        const [devRes, appRes, mediaRes] = await Promise.all([
+          api("/query/device-info"),
+          api("/query/active-app"),
+          api("/query/media-player"),
+        ]);
+        if (!devRes.ok) {
+          const errText = (await devRes.text().catch(() => "")).trim();
+          throw new Error(errText || `HTTP ${devRes.status}`);
+        }
+
+        const devDoc = parser.parseFromString(await devRes.text(), "text/xml");
+        const appDoc = parser.parseFromString(await appRes.text(), "text/xml");
+        const mediaDoc = parser.parseFromString(await mediaRes.text(), "text/xml");
+
+        const dot = $("connDot");
+        dot.classList.add("online");
+        dot.classList.remove("offline");
+
+        const name = xmlText(devDoc, "user-device-name") || xmlText(devDoc, "friendly-device-name") || xmlText(devDoc, "model-name") || "Roku TV";
+        $("tvName").textContent = name;
+        document.title = `${name} — Roku Remote`;
+        upsertSavedTV(name, tvIp);
+
+        const power = xmlText(devDoc, "power-mode") || "Unknown";
+        $("powerBadge").textContent = power === "PowerOn" ? "On" : power === "DisplayOff" ? "Standby" : power;
+
+        const appNode = appDoc.querySelector("app");
+        const appName = appNode ? appNode.textContent.trim() : "Home";
+        const newAppId = appNode ? appNode.getAttribute("id") : null;
+        const appChanged = newAppId !== activeAppId;
+        activeAppId = newAppId;
+
+        const playerNode = mediaDoc.querySelector("player");
+        const state = playerNode ? (playerNode.getAttribute("state") || "idle") : "idle";
+        const stateEl = $("playerState");
+        stateEl.textContent = state;
+        stateEl.classList.toggle("playing", state === "play");
+
+        $("nowTitle").textContent = appName || "Roku Home";
+        const model = xmlText(devDoc, "model-name");
+        const osVer = `${xmlText(devDoc, "software-version")}.${xmlText(devDoc, "software-build")}`.replace(/^\./, "");
+        $("nowSub").textContent = [model, osVer ? `Roku OS ${osVer}` : ""].filter(Boolean).join(" · ");
+
+        const nowIcon = $("nowIcon");
+        if (activeAppId && activeAppId !== "562859") {
+          const src = `/roku/query/icon/${encodeURIComponent(activeAppId)}?ip=${encodeURIComponent(tvIp)}`;
+          if (!nowIcon.querySelector("img") || nowIcon.querySelector("img").getAttribute("src") !== src) {
+            nowIcon.innerHTML = `<img src="${src}" alt="" />`;
+          }
+        }
+
+        const posRaw = xmlText(mediaDoc, "position");
+        const durRaw = xmlText(mediaDoc, "duration");
+        const posMs = parseMs(posRaw);
+        const durMs = parseMs(durRaw);
+        const progWrap = $("progressWrap");
+        if (durMs > 0) {
+          progWrap.classList.add("show");
+          const pct = Math.max(0, Math.min(100, (posMs / durMs) * 100));
+          $("progressFill").style.width = `${pct}%`;
+          $("posTime").textContent = formatMs(posRaw);
+          $("durTime").textContent = formatMs(durRaw);
+        } else {
+          progWrap.classList.remove("show");
+        }
+
+        if (appChanged) renderApps();
+        populateInfo(devDoc);
+        $("lastPoll").textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      } catch (err) {
+        const dot = $("connDot");
+        dot.classList.remove("online");
+        dot.classList.add("offline");
+        $("powerBadge").textContent = "Offline";
+        $("playerState").textContent = "offline";
+        $("playerState").classList.remove("playing");
+        const msg = String(err && err.message || "");
+        if (/no route to host|errno 65|local network|offline/i.test(msg)) {
+          $("nowTitle").textContent = "Local Network access blocked";
+          $("nowSub").textContent = "Allow Roku Remote in System Settings → Privacy & Security → Local Network";
+        } else {
+          $("nowTitle").textContent = "Cannot reach TV";
+          $("nowSub").textContent = msg
+            ? `${tvIp}: ${msg}`
+            : `Check that ${tvIp} is on the same Wi-Fi and Control by mobile apps is enabled`;
+        }
+        $("progressWrap").classList.remove("show");
+      }
+    }
+
+    async function loadApps() {
+      if (!tvIp) return;
+      try {
+        const res = await api("/query/apps");
+        if (!res.ok) return;
+        const doc = parser.parseFromString(await res.text(), "text/xml");
+        apps = Array.from(doc.querySelectorAll("app")).map((el) => ({
+          id: el.getAttribute("id"),
+          name: el.textContent.trim(),
+          type: el.getAttribute("type"),
+        }));
+        renderApps();
+      } catch {}
+    }
+
+    function renderTvSelect() {
+      const sel = $("tvSelect");
+      if (!Array.isArray(savedTVs) || savedTVs.length < 2) {
+        sel.style.display = "none";
+        return;
+      }
+      sel.innerHTML = savedTVs
+        .map((tv) => `<option value="${escapeHtml(tv.ip)}">${escapeHtml(tv.name || tv.ip)}</option>`)
+        .join("");
+      sel.value = tvIp;
+      sel.style.display = "inline-block";
+    }
+
+    function upsertSavedTV(name, ip) {
+      if (!ip) return;
+      const idx = savedTVs.findIndex((t) => t.ip === ip);
+      if (idx >= 0) {
+        if (name) savedTVs[idx].name = name;
+      } else {
+        savedTVs.push({ name: name || ip, ip });
+      }
+      localStorage.setItem("roku_saved_tvs", JSON.stringify(savedTVs));
+      renderTvSelect();
+    }
+
+    function connectTo(ip, name) {
+      tvIp = ip.trim();
+      $("tvIp").value = tvIp;
+      localStorage.setItem("roku_tv_ip", tvIp);
+      upsertSavedTV(name, tvIp);
+      apps = [];
+      activeAppId = null;
+      renderApps();
+      pollStatus();
+      loadApps();
+      toast(`Connected to ${name || tvIp}`);
+    }
+
+    // Auto-discovery modal
+    async function runDiscovery() {
+      const list = $("deviceList");
+      list.innerHTML = '<div class="empty-state">Scanning your Wi-Fi network...</div>';
+      try {
+        const res = await fetch("/discover");
+        const data = await res.json();
+        const devices = data.devices || [];
+        if (devices.length === 0) {
+          list.innerHTML = '<div class="empty-state">No Roku TVs found automatically. Enter the TV IP address in the top bar.</div>';
+          return;
+        }
+        list.innerHTML = "";
+        devices.forEach((d) => {
+          const row = document.createElement("button");
+          row.type = "button";
+          row.className = "device-row" + (d.ip === tvIp ? " active" : "");
+          row.innerHTML = `
+            <div>
+              <div class="device-name">${escapeHtml(d.name)}</div>
+              <div class="device-sub">${escapeHtml(d.ip)}${d.model ? " · " + escapeHtml(d.model) : ""}</div>
+            </div>
+            <span class="state-tag">${d.power === "PowerOn" ? "On" : "Standby"}</span>
+          `;
+          row.addEventListener("click", () => {
+            $("discoverModal").classList.remove("open");
+            connectTo(d.ip, d.name);
+          });
+          list.appendChild(row);
+        });
+      } catch {
+        list.innerHTML = '<div class="empty-state">Could not scan network. Make sure the local server is running.</div>';
+      }
+    }
+
+    // Bind remote buttons with optional hold-to-repeat
+    document.querySelectorAll("[data-key]").forEach((btn) => {
+      const key = btn.dataset.key;
+      const repeatable = btn.dataset.repeat === "1";
+      let timer = null;
+      let interval = null;
+
+      const start = (e) => {
+        if (e.button && e.button !== 0) return;
+        e.preventDefault();
+        btn.classList.add("pressed");
+        sendKey(key);
+        if (repeatable) {
+          timer = setTimeout(() => {
+            interval = setInterval(() => sendKey(key), 150);
+          }, 350);
+        }
+      };
+
+      const stop = () => {
+        btn.classList.remove("pressed");
+        clearTimeout(timer);
+        clearInterval(interval);
+      };
+
+      btn.addEventListener("pointerdown", start);
+      btn.addEventListener("pointerup", stop);
+      btn.addEventListener("pointerleave", stop);
+      btn.addEventListener("pointercancel", stop);
+    });
+
+    // Keyboard shortcuts
+    const keyMap = {
+      ArrowUp: "Up",
+      ArrowDown: "Down",
+      ArrowLeft: "Left",
+      ArrowRight: "Right",
+      Enter: "Select",
+      Escape: "Back",
+      Backspace: "Back",
+      " ": "Play",
+      "-": "VolumeDown",
+      "=": "VolumeUp",
+      "+": "VolumeUp",
+      m: "VolumeMute",
+      M: "VolumeMute",
+      h: "Home",
+      H: "Home",
+      i: "Info",
+      I: "Info",
+      r: "InstantReplay",
+      R: "InstantReplay",
+    };
+
+    document.addEventListener("keydown", (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+      if ($("discoverModal").classList.contains("open")) {
+        if (e.key === "Escape") $("discoverModal").classList.remove("open");
+        return;
+      }
+      if (keyMap[e.key]) {
+        e.preventDefault();
+        sendKey(keyMap[e.key]);
+      }
+    });
+
+    // Controls
+    $("sendTextBtn").addEventListener("click", () => sendText($("textInput").value));
+    $("textInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        sendText($("textInput").value);
+      }
+    });
+
+    $("appSearch").addEventListener("input", renderApps);
+    $("refreshAllBtn").addEventListener("click", () => {
+      pollStatus();
+      loadApps();
+      toast("Refreshed");
+    });
+
+    $("toggleInfoBtn").addEventListener("click", () => {
+      const wrap = $("infoWrap");
+      const open = wrap.style.display === "none";
+      wrap.style.display = open ? "block" : "none";
+      $("toggleInfoBtn").textContent = open ? "Hide" : "Show";
+    });
+
+    $("tvSelect").addEventListener("change", (e) => {
+      const ip = e.target.value;
+      const tv = savedTVs.find((t) => t.ip === ip);
+      connectTo(ip, tv ? tv.name : ip);
+    });
+
+    $("saveIpBtn").addEventListener("click", () => connectTo($("tvIp").value));
+    $("tvIp").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") connectTo($("tvIp").value);
+    });
+
+    $("discoverBtn").addEventListener("click", () => {
+      $("discoverModal").classList.add("open");
+      runDiscovery();
+    });
+    $("rescanBtn").addEventListener("click", runDiscovery);
+    $("closeModalBtn").addEventListener("click", () => $("discoverModal").classList.remove("open"));
+    $("discoverModal").addEventListener("click", (e) => {
+      if (e.target === $("discoverModal")) $("discoverModal").classList.remove("open");
+    });
+
+    // Boot
+    (async () => {
+      try {
+        const cfg = await (await fetch("/config")).json();
+        if (Array.isArray(cfg.tvs)) {
+          cfg.tvs.forEach((tv) => {
+            if (tv && tv.ip) upsertSavedTV(tv.name, tv.ip);
+          });
+        }
+        if (!tvIp) tvIp = cfg.defaultIp || "";
+        if (cfg.lanUrl) {
+          $("shareBox").style.display = "flex";
+          $("shareUrl").textContent = cfg.lanUrl;
+        }
+      } catch {}
+
+      renderTvSelect();
+      $("tvIp").value = tvIp;
+      await Promise.all([pollStatus(), loadApps()]);
+      pollTimer = setInterval(pollStatus, 3000);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+#!/bin/zsh
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+APP="${ROOT}/Roku Remote.app"
+
+rm -rf "$APP"
+mkdir -p "${APP}/Contents/MacOS" "${APP}/Contents/Resources"
+
+cp "${ROOT}/macos/Info.plist" "${APP}/Contents/Info.plist"
+cp "${ROOT}/index.html" "${APP}/Contents/Resources/index.html"
+
+if [ -f "${ROOT}/config.local.json" ]; then
+  cp "${ROOT}/config.local.json" "${APP}/Contents/Resources/config.local.json"
+fi
+
+swiftc -O \
+  -module-cache-path "${TMPDIR:-/tmp}/swift-module-cache" \
+  -o "${APP}/Contents/MacOS/Roku Remote" \
+  "${ROOT}/macos/RokuRemote.swift" \
+  -framework AppKit -framework WebKit -framework Foundation
+
+codesign --force --deep --sign - "$APP"
+echo "Built ${APP}"

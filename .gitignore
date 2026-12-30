@@ -1,0 +1,11 @@
+# Local machine config (contains your TV IPs)
+config.local.json
+
+# Built macOS app bundle (rebuild with ./build.sh)
+Roku Remote.app/
+
+# Editor & OS files
+.vscode/
+.DS_Store
+__pycache__/
+*.pyc
