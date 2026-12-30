@@ -10,6 +10,10 @@ mkdir -p "${APP}/Contents/MacOS" "${APP}/Contents/Resources"
 cp "${ROOT}/macos/Info.plist" "${APP}/Contents/Info.plist"
 cp "${ROOT}/index.html" "${APP}/Contents/Resources/index.html"
 
+if [ -f "${ROOT}/macos/AppIcon.icns" ]; then
+  cp "${ROOT}/macos/AppIcon.icns" "${APP}/Contents/Resources/AppIcon.icns"
+fi
+
 if [ -f "${ROOT}/config.local.json" ]; then
   cp "${ROOT}/config.local.json" "${APP}/Contents/Resources/config.local.json"
 fi

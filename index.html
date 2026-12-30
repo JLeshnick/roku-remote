@@ -6,22 +6,29 @@
   <title>Roku Remote</title>
   <style>
     :root {
-      --bg: #0f0f10;
-      --surface: #171719;
-      --surface-2: #1f1f22;
-      --surface-3: #28282c;
+      --bg: #0e1013;
+      --strip: #13161b;
+      --surface: #15181d;
+      --surface-2: #1b1f26;
+      --surface-3: #232832;
       --border: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.14);
-      --text: #f3f3f4;
-      --text-2: #a9a9b2;
-      --text-3: #70707a;
-      --accent: #f3f3f4;
-      --accent-ink: #0f0f10;
-      --brand: #a78bfa;
-      --ok: #34d399;
-      --warn: #fbbf24;
-      --danger: #f87171;
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #eef2f6;
+      --text-2: #9aa3b0;
+      --text-3: #707987;
+      --accent: #00ae42;
+      --accent-fg: #36e875;
+      --accent-bg: rgba(0, 174, 66, 0.14);
+      --accent-bd: rgba(0, 174, 66, 0.42);
+      --warn-fg: #fbbf24;
+      --warn-bg: rgba(229, 160, 13, 0.14);
+      --warn-bd: rgba(229, 160, 13, 0.38);
+      --err-fg: #f87171;
+      --err-bg: rgba(224, 82, 82, 0.14);
+      --err-bd: rgba(224, 82, 82, 0.40);
       --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+      --radius: 4px;
+      --radius-lg: 6px;
       --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
       --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
     }
@@ -34,20 +41,20 @@
       background: var(--bg);
       color: var(--text);
       font-family: var(--font-sans);
-      font-size: 14px;
+      font-size: 13px;
       line-height: 1.4;
       -webkit-font-smoothing: antialiased;
       min-height: 100vh;
     }
 
-    button, input {
+    button, input, select {
       font-family: inherit;
       color: inherit;
     }
 
     svg.icon {
-      width: 16px;
-      height: 16px;
+      width: 15px;
+      height: 15px;
       stroke: currentColor;
       fill: none;
       stroke-width: 1.75;
@@ -56,26 +63,26 @@
       flex-shrink: 0;
     }
 
-    /* Header */
+    /* Top App Chrome */
     header {
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(15, 15, 16, 0.88);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background: rgba(14, 16, 19, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
     }
 
     .header-inner {
-      max-width: 1200px;
+      max-width: 1280px;
       margin: 0 auto;
-      padding: 12px 24px;
+      padding: 0 20px;
+      height: 52px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
+      gap: 14px;
     }
 
     .brand {
@@ -91,110 +98,154 @@
       border-radius: 50%;
       background: var(--text-3);
       flex-shrink: 0;
-      transition: background 200ms var(--ease);
+      transition: background 180ms var(--ease);
     }
 
-    .status-dot.online { background: var(--ok); }
-    .status-dot.offline { background: var(--danger); }
+    .status-dot.online { background: var(--accent-fg); }
+    .status-dot.offline { background: var(--err-fg); }
 
     .brand-title {
-      font-size: 15px;
-      font-weight: 500;
-      letter-spacing: -0.01em;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .brand-meta {
-      font-size: 12px;
-      color: var(--text-3);
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 22px;
+      padding: 0 8px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-2);
       font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
       font-variant-numeric: tabular-nums;
+      letter-spacing: 0.03em;
       white-space: nowrap;
+    }
+
+    .badge.ok {
+      color: var(--accent-fg);
+      background: var(--accent-bg);
+      border-color: var(--accent-bd);
+    }
+
+    .badge.err {
+      color: var(--err-fg);
+      background: var(--err-bg);
+      border-color: var(--err-bd);
+    }
+
+    .badge.warn {
+      color: var(--warn-fg);
+      background: var(--warn-bg);
+      border-color: var(--warn-bd);
     }
 
     .header-actions {
       display: flex;
       align-items: center;
       gap: 8px;
-      flex-wrap: wrap;
+      flex-shrink: 0;
     }
 
     .tv-select {
-      height: 32px;
-      padding: 0 28px 0 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a9a9b2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 8px center;
+      height: 30px;
+      padding: 0 26px 0 10px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239aa3b0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 8px center;
       color: var(--text);
-      font-size: 13px;
-      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
       appearance: none;
       -webkit-appearance: none;
       cursor: pointer;
       outline: none;
-      max-width: 190px;
+      max-width: 196px;
       display: none;
     }
 
-    .tv-select:hover { border-color: var(--border-strong); }
-    .tv-select:focus { border-color: var(--border-strong); }
+    .tv-select:hover { border-color: rgba(255, 255, 255, 0.28); }
+    .tv-select:focus-visible { border-color: var(--accent); }
 
     .ip-group {
       display: flex;
-      align-items: center;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 2px;
-      gap: 2px;
+      align-items: stretch;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--surface-2);
+      height: 30px;
     }
 
     .ip-group input {
       background: transparent;
       border: none;
       outline: none;
-      padding: 6px 10px;
-      font-size: 13px;
+      padding: 0 10px;
+      font-size: 12px;
       font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
-      width: 136px;
+      width: 132px;
       color: var(--text);
     }
 
     .ip-group input::placeholder { color: var(--text-3); }
 
-    /* Buttons */
+    .ip-group .btn {
+      border: none;
+      border-left: 1px solid var(--border-strong);
+      border-radius: 0;
+      height: 100%;
+    }
+
+    /* Buttons & Segmented Controls */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      height: 32px;
-      padding: 0 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
+      height: 30px;
+      padding: 0 11px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-strong);
       background: var(--surface-2);
       color: var(--text);
-      font-size: 13px;
-      font-weight: 500;
+      font-size: 12px;
+      font-weight: 600;
       cursor: pointer;
       user-select: none;
-      transition: background 140ms var(--ease), border-color 140ms var(--ease), transform 80ms var(--ease), color 140ms var(--ease);
+      white-space: nowrap;
+      transition: background 120ms var(--ease), border-color 120ms var(--ease), color 120ms var(--ease), transform 70ms var(--ease);
     }
 
-    .btn:hover { background: var(--surface-3); border-color: var(--border-strong); }
-    .btn:active { transform: scale(0.97); }
-    .btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+    .btn:hover { background: var(--surface-3); border-color: rgba(255, 255, 255, 0.26); }
+    .btn:active { transform: translateY(0.5px); }
+    .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
     .btn-primary {
-      background: var(--accent);
-      color: var(--accent-ink);
-      border-color: transparent;
+      background: var(--accent-bg);
+      border-color: var(--accent-bd);
+      color: var(--accent-fg);
     }
 
-    .btn-primary:hover { background: #e2e2e5; border-color: transparent; }
+    .btn-primary:hover { background: rgba(0, 174, 66, 0.22); border-color: var(--accent); }
+
+    .btn-solid {
+      background: #eef2f6;
+      border-color: #eef2f6;
+      color: #0e1013;
+    }
+
+    .btn-solid:hover { background: #dce2e8; border-color: #dce2e8; }
 
     .btn-ghost {
       background: transparent;
@@ -204,138 +255,222 @@
 
     .btn-ghost:hover { background: var(--surface-2); color: var(--text); border-color: transparent; }
 
-    .btn-sm { height: 28px; padding: 0 10px; font-size: 12px; border-radius: 6px; }
-    .btn-icon { width: 32px; padding: 0; }
-    .btn-icon.btn-sm { width: 28px; }
+    .btn-icon { width: 30px; padding: 0; }
+    .btn-sm { height: 26px; padding: 0 9px; font-size: 11.5px; }
 
-    .btn-danger { color: var(--danger); }
-    .btn-danger:hover { background: rgba(248, 113, 113, 0.12); border-color: rgba(248, 113, 113, 0.25); }
+    .btn-group {
+      display: inline-flex;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--bg);
+    }
 
-    /* Layout */
+    .btn-group button {
+      border: none;
+      border-right: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-2);
+      height: 28px;
+      padding: 0 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 110ms var(--ease), color 110ms var(--ease);
+    }
+
+    .btn-group button:last-child { border-right: none; }
+    .btn-group button:hover { background: var(--surface-2); color: var(--text); }
+    .btn-group button.active {
+      background: var(--accent-bg);
+      color: var(--accent-fg);
+    }
+
+    /* Main Workspace Grid */
     main {
-      max-width: 1200px;
+      max-width: 1280px;
       margin: 0 auto;
-      padding: 24px;
+      padding: 16px 20px 28px;
       display: grid;
-      grid-template-columns: 320px minmax(0, 1fr);
-      gap: 20px;
+      grid-template-columns: 316px minmax(0, 1fr);
+      gap: 14px;
       align-items: start;
     }
 
-    @media (max-width: 880px) {
-      main {
-        grid-template-columns: 1fr;
-        padding: 16px;
-      }
-      .header-inner { padding: 12px 16px; }
+    @media (max-width: 900px) {
+      main { grid-template-columns: 1fr; padding: 12px; }
+      .header-inner { height: auto; padding: 10px 12px; flex-wrap: wrap; }
     }
 
-    .panel {
+    /* Card Shell — matches Bambu Hub sharp 4px engineering style */
+    .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
+      border-radius: var(--radius);
+      overflow: hidden;
     }
 
-    .panel-head {
+    .card-hdr {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 16px;
+      gap: 10px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      flex-wrap: wrap;
     }
 
-    .panel-title {
+    .card-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .card-title {
       margin: 0;
       font-size: 13px;
-      font-weight: 500;
-      color: var(--text-2);
+      font-weight: 600;
+      letter-spacing: 0.015em;
+      color: var(--text);
+      white-space: nowrap;
     }
 
-    .panel-meta {
-      font-size: 12px;
+    .card-body { padding: 14px; }
+
+    /* KPI Strip (like Print Log top strip) */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      background: var(--strip);
+      border-bottom: 1px solid var(--border);
+    }
+
+    @media (max-width: 680px) {
+      .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .kpi {
+      padding: 10px 14px;
+      border-right: 1px solid var(--border);
+      min-width: 0;
+    }
+
+    .kpi:last-child { border-right: none; }
+    .kpi-lbl {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
       color: var(--text-3);
+    }
+    .kpi-val {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .kpi-val.is-ok { color: var(--accent-fg); }
+    .kpi-val.is-err { color: var(--err-fg); }
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--text-2);
+      margin-top: 1px;
       font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    /* Remote Column */
-    .remote {
+    /* Remote Control Panel */
+    .remote-body {
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 12px;
+      padding: 14px;
     }
 
-    .r-row {
+    .key-group {
       display: grid;
-      gap: 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--bg);
     }
 
-    .r-row-3 { grid-template-columns: repeat(3, 1fr); }
-    .r-row-2 { grid-template-columns: repeat(2, 1fr); }
+    .key-group-3 { grid-template-columns: repeat(3, 1fr); }
+    .key-group-2 { grid-template-columns: repeat(2, 1fr); }
 
-    .key {
+    .rkey {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 4px;
-      height: 44px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
+      height: 46px;
+      border: none;
+      border-right: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
-      font-size: 12px;
-      font-weight: 500;
+      font-size: 11.5px;
+      font-weight: 600;
       cursor: pointer;
       user-select: none;
       touch-action: manipulation;
-      transition: background 120ms var(--ease), border-color 120ms var(--ease), transform 70ms var(--ease), color 120ms var(--ease);
+      transition: background 100ms var(--ease), color 100ms var(--ease);
     }
 
-    .key:hover { background: var(--surface-3); border-color: var(--border-strong); }
-    .key:active, .key.pressed { transform: scale(0.95); background: #303036; }
-    .key:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+    .rkey:last-child { border-right: none; }
+    .rkey:hover { background: var(--surface-3); }
+    .rkey:active, .rkey.pressed { background: #2d3442; }
+    .rkey:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 
-    .key-row {
+    .rkey.is-row {
       flex-direction: row;
       gap: 6px;
-      height: 40px;
-      font-size: 13px;
+      height: 36px;
+      font-size: 12px;
     }
 
-    .key-primary {
-      background: var(--accent);
-      color: var(--accent-ink);
-      border-color: transparent;
+    .rkey.is-accent {
+      background: var(--accent-bg);
+      color: var(--accent-fg);
     }
+    .rkey.is-accent:hover { background: rgba(0, 174, 66, 0.22); }
 
-    .key-primary:hover { background: #e2e2e5; border-color: transparent; }
-    .key-primary:active, .key-primary.pressed { background: #d4d4d8; }
+    .rkey.is-danger { color: var(--err-fg); }
+    .rkey.is-danger:hover { background: var(--err-bg); }
 
-    .key-danger { color: var(--danger); }
-    .key-danger:hover { background: rgba(248, 113, 113, 0.12); border-color: rgba(248, 113, 113, 0.28); }
-
-    /* Circular tactile D-pad */
-    .dpad-wrap {
+    /* Tactile Circular D-pad */
+    .dpad-well {
       display: flex;
       justify-content: center;
-      padding: 4px 0;
+      padding: 12px 0;
+      background: var(--strip);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
     }
 
     .dpad {
       position: relative;
-      width: 224px;
-      height: 224px;
+      width: 212px;
+      height: 212px;
       border-radius: 50%;
       background: var(--surface-2);
       border: 1px solid var(--border-strong);
       display: grid;
-      grid-template-columns: 1fr 76px 1fr;
-      grid-template-rows: 1fr 76px 1fr;
+      grid-template-columns: 1fr 72px 1fr;
+      grid-template-rows: 1fr 72px 1fr;
       align-items: center;
       justify-items: center;
-      padding: 10px;
+      padding: 8px;
     }
 
     .dpad-btn {
@@ -351,13 +486,13 @@
       cursor: pointer;
       user-select: none;
       touch-action: manipulation;
-      transition: background 120ms var(--ease), color 120ms var(--ease), transform 70ms var(--ease);
+      transition: background 100ms var(--ease), color 100ms var(--ease), transform 70ms var(--ease);
     }
 
     .dpad-btn:hover { background: rgba(255, 255, 255, 0.06); color: var(--text); }
-    .dpad-btn:active, .dpad-btn.pressed { transform: scale(0.92); background: rgba(255, 255, 255, 0.1); color: var(--text); }
-    .dpad-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
-    .dpad-btn svg.icon { width: 20px; height: 20px; }
+    .dpad-btn:active, .dpad-btn.pressed { transform: scale(0.92); background: rgba(255, 255, 255, 0.11); color: var(--text); }
+    .dpad-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    .dpad-btn svg.icon { width: 19px; height: 19px; }
 
     .dpad-up { grid-column: 2; grid-row: 1; }
     .dpad-left { grid-column: 1; grid-row: 2; }
@@ -367,70 +502,112 @@
     .dpad-ok {
       grid-column: 2;
       grid-row: 2;
-      width: 72px;
-      height: 72px;
+      width: 68px;
+      height: 68px;
       border-radius: 50%;
       border: 1px solid var(--border-strong);
       background: var(--bg);
       color: var(--text);
-      font-size: 13px;
-      font-weight: 600;
-      letter-spacing: 0.02em;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
       cursor: pointer;
       user-select: none;
-      transition: background 120ms var(--ease), transform 70ms var(--ease), border-color 120ms var(--ease);
+      transition: background 100ms var(--ease), border-color 100ms var(--ease), transform 70ms var(--ease);
     }
 
-    .dpad-ok:hover { background: var(--surface-3); border-color: rgba(255, 255, 255, 0.24); }
-    .dpad-ok:active, .dpad-ok.pressed { transform: scale(0.94); }
-    .dpad-ok:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+    .dpad-ok:hover { background: var(--surface-3); border-color: rgba(255, 255, 255, 0.28); }
+    .dpad-ok:active, .dpad-ok.pressed { transform: scale(0.94); border-color: var(--accent); color: var(--accent-fg); }
+    .dpad-ok:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-    .divider {
-      height: 1px;
-      background: var(--border);
-      margin: 2px 0;
+    .section-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-3);
+      margin-bottom: 6px;
     }
 
-    .sub-label {
+    .inputs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .input-key {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--strip);
+      color: var(--text);
       font-size: 12px;
       font-weight: 500;
-      color: var(--text-3);
-      margin-bottom: 8px;
+      cursor: pointer;
+      text-align: left;
+      overflow: hidden;
+      transition: background 110ms var(--ease), border-color 110ms var(--ease), color 110ms var(--ease);
     }
+
+    .input-key:hover { background: var(--surface-2); border-color: var(--border-strong); }
+    .input-key.active {
+      border-color: var(--accent-bd);
+      background: var(--accent-bg);
+      color: var(--accent-fg);
+    }
+
+    .input-key .ik-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .input-key .ik-port {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-3);
+      flex-shrink: 0;
+    }
+
+    .input-key.active .ik-port { color: var(--accent-fg); opacity: 0.85; }
 
     /* Right Column */
     .right-col {
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 14px;
       min-width: 0;
     }
 
-    /* Now Playing */
-    .now-card {
+    /* Now Playing Bar */
+    .now-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      padding: 16px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
+      gap: 14px;
     }
 
     .now-left {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
       min-width: 0;
     }
 
-    .now-icon {
+    .app-thumb {
       width: 56px;
       height: 42px;
-      border-radius: 8px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
       overflow: hidden;
       flex-shrink: 0;
       display: flex;
@@ -439,18 +616,16 @@
       color: var(--text-3);
     }
 
-    .now-icon img {
+    .app-thumb img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
     }
 
-    .now-text { min-width: 0; }
-
     .now-title {
       font-size: 15px;
-      font-weight: 500;
+      font-weight: 700;
       color: var(--text);
       white-space: nowrap;
       overflow: hidden;
@@ -458,7 +633,7 @@
     }
 
     .now-sub {
-      font-size: 13px;
+      font-size: 12px;
       color: var(--text-2);
       margin-top: 2px;
       white-space: nowrap;
@@ -466,124 +641,102 @@
       text-overflow: ellipsis;
     }
 
-    .state-tag {
-      font-size: 12px;
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-      color: var(--text-2);
-      padding: 4px 8px;
-      border-radius: 6px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .state-tag.playing { color: var(--ok); border-color: rgba(52, 211, 153, 0.28); }
-
-    .progress-wrap {
-      margin-top: 12px;
-      display: none;
-    }
-
+    .progress-wrap { margin-top: 12px; display: none; }
     .progress-wrap.show { display: block; }
-
     .progress-track {
       height: 4px;
-      border-radius: 999px;
+      border-radius: 2px;
       background: var(--surface-3);
       overflow: hidden;
     }
-
     .progress-fill {
       height: 100%;
       width: 0%;
-      background: var(--text);
-      border-radius: 999px;
-      transition: width 600ms linear;
+      background: var(--accent);
+      border-radius: 2px;
+      transition: width 500ms linear;
     }
-
     .progress-times {
       display: flex;
       justify-content: space-between;
-      margin-top: 6px;
+      margin-top: 5px;
       font-size: 11px;
       font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
       color: var(--text-3);
     }
 
-    /* Text Entry */
-    .type-section { margin-top: 16px; }
-
-    .type-row {
+    /* Text Entry Toolbar */
+    .type-bar {
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--strip);
       display: flex;
-      gap: 8px;
-      align-items: center;
+      flex-direction: column;
+      gap: 10px;
     }
 
-    .input {
+    .type-row { display: flex; gap: 6px; align-items: center; }
+
+    .text-input {
       flex: 1;
-      height: 36px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 0 12px;
-      font-size: 13px;
+      height: 30px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 0 10px;
+      font-size: 12.5px;
       color: var(--text);
       outline: none;
-      transition: border-color 140ms var(--ease);
+      transition: border-color 120ms var(--ease);
     }
 
-    .input::placeholder { color: var(--text-3); }
-    .input:focus { border-color: var(--border-strong); }
+    .text-input::placeholder { color: var(--text-3); }
+    .text-input:focus { border-color: var(--accent); }
 
-    /* Keyboard Shortcuts */
     .kbd-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 16px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-      font-size: 12px;
+      gap: 10px 14px;
+      font-size: 11px;
       color: var(--text-3);
     }
 
-    .kbd-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .kbd-item { display: inline-flex; align-items: center; gap: 4px; }
 
     kbd {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 20px;
-      height: 20px;
-      padding: 0 5px;
-      border-radius: 4px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 4px;
+      border-radius: 3px;
       background: var(--surface-2);
       border: 1px solid var(--border-strong);
       color: var(--text-2);
       font-family: var(--font-mono);
-      font-size: 11px;
+      font-size: 10.5px;
     }
 
-    /* Apps */
-    .apps-controls {
+    /* Apps Toolbar & Grid */
+    .apps-toolbar {
       display: flex;
       align-items: center;
       gap: 8px;
+      padding: 8px 14px;
+      background: var(--strip);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
     }
 
     .search-input {
-      width: 180px;
-      height: 30px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
+      flex: 1 1 180px;
+      max-width: 260px;
+      height: 28px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
       padding: 0 10px;
       font-size: 12px;
       color: var(--text);
@@ -591,25 +744,14 @@
     }
 
     .search-input::placeholder { color: var(--text-3); }
-    .search-input:focus { border-color: var(--border-strong); }
-
-    .apps-section-label {
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--text-3);
-      margin: 0 0 10px 0;
-    }
+    .search-input:focus { border-color: var(--accent); }
 
     .apps-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
-      gap: 10px;
-    }
-
-    .apps-grid.all-apps {
-      max-height: 380px;
+      gap: 8px;
+      max-height: 396px;
       overflow-y: auto;
-      padding-right: 4px;
     }
 
     .app-tile {
@@ -617,31 +759,44 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
-      padding: 10px 8px;
-      border-radius: 12px;
-      background: var(--bg);
+      gap: 7px;
+      padding: 8px 6px;
+      border-radius: var(--radius);
+      background: var(--strip);
       border: 1px solid var(--border);
       cursor: pointer;
       text-align: center;
-      transition: background 140ms var(--ease), border-color 140ms var(--ease), transform 80ms var(--ease);
+      transition: background 110ms var(--ease), border-color 110ms var(--ease);
     }
 
     .app-tile:hover { background: var(--surface-2); border-color: var(--border-strong); }
-    .app-tile:active { transform: scale(0.97); }
-    .app-tile.active { border-color: var(--ok); background: rgba(52, 211, 153, 0.06); }
+    .app-tile.active { border-color: var(--accent-bd); background: var(--accent-bg); }
 
-    .app-tile img {
-      width: 76px;
-      height: 57px;
+    .tile-media {
+      width: 78px;
+      height: 58px;
+      border-radius: 3px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-3);
+    }
+
+    .tile-media img {
+      width: 100%;
+      height: 100%;
       object-fit: cover;
-      border-radius: 6px;
-      background: var(--surface-2);
       display: block;
     }
 
-    .app-tile .app-name {
-      font-size: 12px;
+    .tile-media svg.icon { width: 20px; height: 20px; opacity: 0.7; }
+
+    .app-name {
+      font-size: 11.5px;
+      font-weight: 500;
       color: var(--text);
       white-space: nowrap;
       overflow: hidden;
@@ -651,66 +806,92 @@
 
     .fav-btn {
       position: absolute;
-      top: 6px;
-      right: 6px;
-      width: 22px;
-      height: 22px;
-      border-radius: 6px;
-      border: none;
-      background: rgba(15, 15, 16, 0.72);
+      top: 5px;
+      right: 5px;
+      width: 20px;
+      height: 20px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      background: rgba(14, 16, 19, 0.85);
       color: var(--text-3);
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       opacity: 0;
-      transition: opacity 120ms var(--ease), color 120ms var(--ease), background 120ms var(--ease);
       padding: 0;
+      transition: opacity 110ms var(--ease), color 110ms var(--ease), border-color 110ms var(--ease);
     }
 
     .app-tile:hover .fav-btn,
     .fav-btn.is-fav { opacity: 1; }
-    .fav-btn.is-fav { color: var(--warn); }
-    .fav-btn:hover { background: rgba(15, 15, 16, 0.92); color: var(--text); }
-    .fav-btn svg.icon { width: 12px; height: 12px; }
+    .fav-btn.is-fav { color: var(--warn-fg); border-color: var(--warn-bd); }
+    .fav-btn svg.icon { width: 11px; height: 11px; }
 
     .empty-state {
       grid-column: 1 / -1;
       padding: 24px 12px;
       text-align: center;
       color: var(--text-3);
-      font-size: 13px;
+      font-size: 12.5px;
     }
 
-    /* Info Grid */
-    .info-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-      gap: 10px;
+    /* Info Table (matches Print Log table crispness) */
+    .info-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
     }
 
-    .info-item {
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: var(--bg);
-      border: 1px solid var(--border);
+    .info-table td {
+      padding: 7px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     }
 
-    .info-item .k { font-size: 11px; color: var(--text-3); }
-    .info-item .v {
-      font-size: 13px;
+    .info-table tr:last-child td { border-bottom: none; }
+    .info-table td.k {
+      width: 140px;
+      color: var(--text-3);
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .info-table td.v {
       color: var(--text);
-      margin-top: 2px;
       font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
       word-break: break-all;
+    }
+
+    .share-strip {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--strip);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-2);
+    }
+
+    .share-strip code {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--accent-fg);
+      background: var(--accent-bg);
+      border: 1px solid var(--accent-bd);
+      padding: 3px 8px;
+      border-radius: var(--radius);
     }
 
     /* Discover Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.6);
+      background: rgba(0, 0, 0, 0.65);
       display: none;
       align-items: center;
       justify-content: center;
@@ -725,31 +906,16 @@
       max-width: 440px;
       background: var(--surface);
       border: 1px solid var(--border-strong);
-      border-radius: 16px;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
     }
 
-    .modal-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .modal-head h3 {
-      margin: 0;
-      font-size: 15px;
-      font-weight: 500;
-    }
-
-    .device-list {
+    .modal-body {
+      padding: 14px;
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-height: 280px;
+      max-height: 300px;
       overflow-y: auto;
     }
 
@@ -758,67 +924,50 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 12px;
-      border-radius: 10px;
-      background: var(--bg);
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      background: var(--strip);
       border: 1px solid var(--border);
       cursor: pointer;
       text-align: left;
-      transition: background 120ms var(--ease), border-color 120ms var(--ease);
+      width: 100%;
+      transition: background 110ms var(--ease), border-color 110ms var(--ease);
     }
 
     .device-row:hover { background: var(--surface-2); border-color: var(--border-strong); }
-    .device-row.active { border-color: var(--ok); }
-    .device-name { font-size: 14px; font-weight: 500; color: var(--text); }
-    .device-sub { font-size: 12px; color: var(--text-3); font-family: var(--font-mono); margin-top: 2px; }
+    .device-row.active { border-color: var(--accent-bd); background: var(--accent-bg); }
+    .device-name { font-size: 13px; font-weight: 600; color: var(--text); }
+    .device-sub { font-size: 11.5px; color: var(--text-2); font-family: var(--font-mono); margin-top: 2px; }
+
+    .modal-ftr {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--strip);
+      display: flex;
+      justify-content: flex-end;
+    }
 
     /* Toast */
     #toast {
       position: fixed;
-      bottom: 20px;
+      bottom: 18px;
       left: 50%;
-      transform: translateX(-50%) translateY(8px);
+      transform: translateX(-50%) translateY(6px);
       background: var(--surface-3);
       border: 1px solid var(--border-strong);
       color: var(--text);
-      padding: 8px 14px;
-      border-radius: 8px;
+      padding: 6px 12px;
+      border-radius: var(--radius);
       font-size: 12px;
+      font-weight: 500;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 160ms var(--ease), transform 160ms var(--ease);
+      transition: opacity 140ms var(--ease), transform 140ms var(--ease);
       z-index: 60;
       white-space: nowrap;
     }
 
-    #toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    /* Share banner inside Info */
-    .share-box {
-      margin-top: 12px;
-      padding: 12px;
-      border-radius: 10px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .share-box .k { font-size: 12px; color: var(--text-2); }
-    .share-box code {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--text);
-      background: var(--surface-2);
-      padding: 4px 8px;
-      border-radius: 6px;
-    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
@@ -827,185 +976,214 @@
       <div class="brand">
         <span id="connDot" class="status-dot"></span>
         <span id="tvName" class="brand-title">Roku TV</span>
-        <span id="powerBadge" class="brand-meta">Offline</span>
+        <span id="powerBadge" class="badge">OFFLINE</span>
       </div>
 
       <div class="header-actions">
         <select id="tvSelect" class="tv-select" aria-label="Switch TV"></select>
-        <button class="btn btn-sm" id="discoverBtn" type="button" title="Find Roku TVs on your Wi-Fi">
+        <button class="btn" id="discoverBtn" type="button" title="Find Roku TVs on your Wi-Fi">
           <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
           Find TV
         </button>
         <div class="ip-group">
           <input type="text" id="tvIp" placeholder="192.168.1.100" aria-label="TV IP address" />
-          <button class="btn btn-primary btn-sm" id="saveIpBtn" type="button">Connect</button>
+          <button class="btn btn-primary" id="saveIpBtn" type="button">Connect</button>
         </div>
       </div>
     </div>
   </header>
 
   <main>
-    <!-- LEFT: Tactile Remote -->
-    <section class="panel remote" aria-label="Remote control">
-      <div class="r-row r-row-3">
-        <button class="key key-danger" data-key="PowerOff" type="button" title="Power off">
-          <svg class="icon" viewBox="0 0 24 24"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></svg>
-          <span>Off</span>
-        </button>
-        <button class="key" data-key="PowerOn" type="button" title="Power on">
-          <svg class="icon" viewBox="0 0 24 24"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></svg>
-          <span>On</span>
-        </button>
-        <button class="key" data-key="Power" type="button" title="Toggle power">
-          <svg class="icon" viewBox="0 0 24 24"><path d="M7 16V4m0 0L3 8m4-4 4 4"/><path d="M17 8v12m0 0 4-4m-4 4-4-4"/></svg>
-          <span>Toggle</span>
-        </button>
+    <!-- LEFT: Tactile Remote Card -->
+    <section class="card" aria-label="Remote control">
+      <div class="card-hdr">
+        <div class="card-title-wrap">
+          <h2 class="card-title">Remote Control</h2>
+        </div>
+        <span id="lastPoll" class="badge">--:--:--</span>
       </div>
 
-      <div class="r-row r-row-3">
-        <button class="key" data-key="Back" type="button" title="Back (Esc)">
-          <svg class="icon" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
-          <span>Back</span>
-        </button>
-        <button class="key key-primary" data-key="Home" type="button" title="Home (H)">
-          <svg class="icon" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-          <span>Home</span>
-        </button>
-        <button class="key" data-key="Info" type="button" title="Options / Info (I)">
-          <svg class="icon" viewBox="0 0 24 24"><path d="M12 2v20"/><path d="m17 5-5 7-5-7"/><path d="m17 19-5-7-5 7"/></svg>
-          <span>Info</span>
-        </button>
-      </div>
-
-      <div class="dpad-wrap">
-        <div class="dpad" role="group" aria-label="Directional pad">
-          <button class="dpad-btn dpad-up" data-key="Up" data-repeat="1" type="button" aria-label="Up">
-            <svg class="icon" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg>
+      <div class="remote-body">
+        <div class="key-group key-group-3">
+          <button class="rkey is-danger" data-key="PowerOff" type="button" title="Power off">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></svg>
+            <span>Off</span>
           </button>
-          <button class="dpad-btn dpad-left" data-key="Left" data-repeat="1" type="button" aria-label="Left">
-            <svg class="icon" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+          <button class="rkey" data-key="PowerOn" type="button" title="Power on">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></svg>
+            <span>On</span>
           </button>
-          <button class="dpad-ok" data-key="Select" type="button" aria-label="OK">OK</button>
-          <button class="dpad-btn dpad-right" data-key="Right" data-repeat="1" type="button" aria-label="Right">
-            <svg class="icon" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
-          </button>
-          <button class="dpad-btn dpad-down" data-key="Down" data-repeat="1" type="button" aria-label="Down">
-            <svg class="icon" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+          <button class="rkey" data-key="Power" type="button" title="Toggle power">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M7 16V4m0 0L3 8m4-4 4 4"/><path d="M17 8v12m0 0 4-4m-4 4-4-4"/></svg>
+            <span>Toggle</span>
           </button>
         </div>
-      </div>
 
-      <div class="r-row r-row-3">
-        <button class="key" data-key="InstantReplay" type="button" title="Instant replay (R)">
-          <svg class="icon" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
-          <span>Replay</span>
-        </button>
-        <button class="key" data-key="Search" type="button" title="Search">
-          <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <span>Search</span>
-        </button>
-        <button class="key" data-key="FindRemote" type="button" title="Ping physical remote">
-          <svg class="icon" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-          <span>Beep</span>
-        </button>
-      </div>
-
-      <div class="r-row r-row-3">
-        <button class="key" data-key="Rev" type="button" title="Rewind">
-          <svg class="icon" viewBox="0 0 24 24"><polygon points="11 19 2 12 11 5 11 19"/><polygon points="22 19 13 12 22 5 22 19"/></svg>
-          <span>Rev</span>
-        </button>
-        <button class="key key-primary" data-key="Play" type="button" title="Play / Pause (Space)">
-          <svg class="icon" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-          <span>Play</span>
-        </button>
-        <button class="key" data-key="Fwd" type="button" title="Fast forward">
-          <svg class="icon" viewBox="0 0 24 24"><polygon points="13 19 22 12 13 5 13 19"/><polygon points="2 19 11 12 2 5 2 19"/></svg>
-          <span>Fwd</span>
-        </button>
-      </div>
-
-      <div class="r-row r-row-3">
-        <button class="key" data-key="VolumeDown" data-repeat="1" type="button" title="Volume down (-)">
-          <svg class="icon" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-          <span>Vol -</span>
-        </button>
-        <button class="key" data-key="VolumeMute" type="button" title="Mute (M)">
-          <svg class="icon" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
-          <span>Mute</span>
-        </button>
-        <button class="key" data-key="VolumeUp" data-repeat="1" type="button" title="Volume up (=)">
-          <svg class="icon" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-          <span>Vol +</span>
-        </button>
-      </div>
-
-      <div class="r-row r-row-2">
-        <button class="key key-row" data-key="ChannelDown" type="button">
-          <svg class="icon" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
-          <span>Ch -</span>
-        </button>
-        <button class="key key-row" data-key="ChannelUp" type="button">
-          <svg class="icon" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg>
-          <span>Ch +</span>
-        </button>
-      </div>
-
-      <div class="divider"></div>
-
-      <div>
-        <div class="sub-label">Inputs</div>
-        <div class="r-row r-row-3">
-          <button class="key key-row" data-key="InputHDMI1" type="button">HDMI 1</button>
-          <button class="key key-row" data-key="InputHDMI2" type="button">HDMI 2</button>
-          <button class="key key-row" data-key="InputHDMI3" type="button">HDMI 3</button>
-          <button class="key key-row" data-key="InputHDMI4" type="button">HDMI 4</button>
-          <button class="key key-row" data-key="InputTuner" type="button">Antenna</button>
-          <button class="key key-row" data-key="InputAV1" type="button">AV In</button>
+        <div class="key-group key-group-3">
+          <button class="rkey" data-key="Back" type="button" title="Back (Esc)">
+            <svg class="icon" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+            <span>Back</span>
+          </button>
+          <button class="rkey is-accent" data-key="Home" type="button" title="Home (H)">
+            <svg class="icon" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span>Home</span>
+          </button>
+          <button class="rkey" data-key="Info" type="button" title="Options / Info (I)">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M12 2v20"/><path d="m17 5-5 7-5-7"/><path d="m17 19-5-7-5 7"/></svg>
+            <span>Info</span>
+          </button>
         </div>
-      </div>
-    </section>
 
-    <!-- RIGHT: Now Playing, Keyboard, Apps, Info -->
-    <div class="right-col">
-      <section class="panel">
-        <div class="panel-head">
-          <h2 class="panel-title">Now playing</h2>
-          <div style="display:flex;align-items:center;gap:10px;">
-            <span id="lastPoll" class="panel-meta">--</span>
-            <button class="btn btn-sm" id="refreshAllBtn" type="button">
-              <svg class="icon" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
-              Refresh
+        <div class="dpad-well">
+          <div class="dpad" role="group" aria-label="Directional pad">
+            <button class="dpad-btn dpad-up" data-key="Up" data-repeat="1" type="button" aria-label="Up">
+              <svg class="icon" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg>
+            </button>
+            <button class="dpad-btn dpad-left" data-key="Left" data-repeat="1" type="button" aria-label="Left">
+              <svg class="icon" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <button class="dpad-ok" data-key="Select" type="button" aria-label="OK">OK</button>
+            <button class="dpad-btn dpad-right" data-key="Right" data-repeat="1" type="button" aria-label="Right">
+              <svg class="icon" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+            <button class="dpad-btn dpad-down" data-key="Down" data-repeat="1" type="button" aria-label="Down">
+              <svg class="icon" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
             </button>
           </div>
         </div>
 
-        <div class="now-card">
-          <div class="now-left">
-            <div class="now-icon" id="nowIcon">
-              <svg class="icon" viewBox="0 0 24 24"><rect width="20" height="15" x="2" y="7" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg>
-            </div>
-            <div class="now-text">
-              <div class="now-title" id="nowTitle">Connecting to TV...</div>
-              <div class="now-sub" id="nowSub">Make sure your Mac and Roku TV are on the same Wi-Fi</div>
-            </div>
-          </div>
-          <span class="state-tag" id="playerState">idle</span>
+        <div class="key-group key-group-3">
+          <button class="rkey" data-key="InstantReplay" type="button" title="Instant replay (R)">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            <span>Replay</span>
+          </button>
+          <button class="rkey" data-key="Search" type="button" title="Search">
+            <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span>Search</span>
+          </button>
+          <button class="rkey" data-key="FindRemote" type="button" title="Ping physical remote">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+            <span>Beep</span>
+          </button>
         </div>
 
-        <div class="progress-wrap" id="progressWrap">
-          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-          <div class="progress-times">
-            <span id="posTime">0:00</span>
-            <span id="durTime">0:00</span>
+        <div class="key-group key-group-3">
+          <button class="rkey" data-key="Rev" type="button" title="Rewind">
+            <svg class="icon" viewBox="0 0 24 24"><polygon points="11 19 2 12 11 5 11 19"/><polygon points="22 19 13 12 22 5 22 19"/></svg>
+            <span>Rev</span>
+          </button>
+          <button class="rkey is-accent" data-key="Play" type="button" title="Play / Pause (Space)">
+            <svg class="icon" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            <span>Play</span>
+          </button>
+          <button class="rkey" data-key="Fwd" type="button" title="Fast forward">
+            <svg class="icon" viewBox="0 0 24 24"><polygon points="13 19 22 12 13 5 13 19"/><polygon points="2 19 11 12 2 5 2 19"/></svg>
+            <span>Fwd</span>
+          </button>
+        </div>
+
+        <div class="key-group key-group-3">
+          <button class="rkey" data-key="VolumeDown" data-repeat="1" type="button" title="Volume down (-)">
+            <svg class="icon" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+            <span>Vol -</span>
+          </button>
+          <button class="rkey" data-key="VolumeMute" type="button" title="Mute (M)">
+            <svg class="icon" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+            <span>Mute</span>
+          </button>
+          <button class="rkey" data-key="VolumeUp" data-repeat="1" type="button" title="Volume up (=)">
+            <svg class="icon" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            <span>Vol +</span>
+          </button>
+        </div>
+
+        <div class="key-group key-group-2">
+          <button class="rkey is-row" data-key="ChannelDown" type="button">
+            <svg class="icon" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+            <span>Ch -</span>
+          </button>
+          <button class="rkey is-row" data-key="ChannelUp" type="button">
+            <svg class="icon" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg>
+            <span>Ch +</span>
+          </button>
+        </div>
+
+        <div>
+          <div class="section-hdr"><span>Inputs</span></div>
+          <div id="inputsGrid" class="inputs-grid">
+            <button class="input-key" data-key="InputHDMI1" type="button"><span class="ik-name">HDMI 1</span><span class="ik-port">HDMI1</span></button>
+            <button class="input-key" data-key="InputHDMI2" type="button"><span class="ik-name">HDMI 2</span><span class="ik-port">HDMI2</span></button>
+            <button class="input-key" data-key="InputHDMI3" type="button"><span class="ik-name">HDMI 3</span><span class="ik-port">HDMI3</span></button>
+            <button class="input-key" data-key="InputHDMI4" type="button"><span class="ik-name">HDMI 4</span><span class="ik-port">HDMI4</span></button>
+            <button class="input-key" data-key="InputTuner" type="button"><span class="ik-name">Live TV</span><span class="ik-port">DTV</span></button>
+            <button class="input-key" data-key="InputAV1" type="button"><span class="ik-name">AV</span><span class="ik-port">AV1</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: Status KPI Strip, Apps Grid, Device Info Table -->
+    <div class="right-col">
+      <!-- Now Playing + KPI Strip + Text Input -->
+      <section class="card">
+        <div class="card-hdr">
+          <div class="card-title-wrap">
+            <h2 class="card-title">Status &amp; Playback</h2>
+            <span id="playerState" class="badge">IDLE</span>
+          </div>
+          <button class="btn btn-sm" id="refreshAllBtn" type="button">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+            Refresh
+          </button>
+        </div>
+
+        <div class="kpi-strip">
+          <div class="kpi">
+            <div class="kpi-lbl">Power</div>
+            <div class="kpi-val" id="kpiPower">--</div>
+            <div class="kpi-sub" id="kpiIp">--</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl">Active</div>
+            <div class="kpi-val" id="kpiActive">--</div>
+            <div class="kpi-sub" id="kpiType">--</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl">Player</div>
+            <div class="kpi-val" id="kpiPlayer">Idle</div>
+            <div class="kpi-sub" id="kpiPos">--</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl">System</div>
+            <div class="kpi-val" id="kpiModel">--</div>
+            <div class="kpi-sub" id="kpiOs">--</div>
           </div>
         </div>
 
-        <div class="type-section">
-          <div class="sub-label">Type on TV</div>
+        <div class="card-body">
+          <div class="now-row">
+            <div class="now-left">
+              <div class="app-thumb" id="nowIcon"></div>
+              <div style="min-width:0;">
+                <div class="now-title" id="nowTitle">Connecting to TV...</div>
+                <div class="now-sub" id="nowSub">Make sure your Mac and Roku TV are on the same Wi-Fi</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="progress-wrap" id="progressWrap">
+            <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+            <div class="progress-times">
+              <span id="posTime">0:00</span>
+              <span id="durTime">0:00</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="type-bar">
           <div class="type-row">
-            <input type="text" class="input" id="textInput" placeholder="Send text to a search or login box" aria-label="Text to send to TV" />
-            <button class="btn btn-primary" id="sendTextBtn" type="button">Send</button>
+            <input type="text" class="text-input" id="textInput" placeholder="Send text to a TV search or login box…" aria-label="Text to send to TV" />
+            <button class="btn btn-primary" id="sendTextBtn" type="button">Send Text</button>
             <button class="btn btn-icon" data-key="Backspace" type="button" title="Backspace">
               <svg class="icon" viewBox="0 0 24 24"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg>
             </button>
@@ -1013,49 +1191,55 @@
               <svg class="icon" viewBox="0 0 24 24"><polyline points="9 10 4 15 9 20"/><path d="M20 4v7a4 4 0 0 1-4 4H4"/></svg>
             </button>
           </div>
-        </div>
-
-        <div class="kbd-row" aria-label="Keyboard shortcuts">
-          <span class="kbd-item"><kbd>Arrows</kbd> Move</span>
-          <span class="kbd-item"><kbd>Enter</kbd> OK</span>
-          <span class="kbd-item"><kbd>Esc</kbd> Back</span>
-          <span class="kbd-item"><kbd>Space</kbd> Play</span>
-          <span class="kbd-item"><kbd>-</kbd><kbd>=</kbd> Vol</span>
-          <span class="kbd-item"><kbd>M</kbd> Mute</span>
-          <span class="kbd-item"><kbd>H</kbd> Home</span>
-          <span class="kbd-item"><kbd>I</kbd> Info</span>
-          <span class="kbd-item"><kbd>R</kbd> Replay</span>
+          <div class="kbd-row" aria-label="Keyboard shortcuts">
+            <span class="kbd-item"><kbd>Arrows</kbd> Move</span>
+            <span class="kbd-item"><kbd>Enter</kbd> OK</span>
+            <span class="kbd-item"><kbd>Esc</kbd> Back</span>
+            <span class="kbd-item"><kbd>Space</kbd> Play</span>
+            <span class="kbd-item"><kbd>-</kbd><kbd>=</kbd> Vol</span>
+            <span class="kbd-item"><kbd>M</kbd> Mute</span>
+            <span class="kbd-item"><kbd>H</kbd> Home</span>
+            <span class="kbd-item"><kbd>I</kbd> Info</span>
+            <span class="kbd-item"><kbd>R</kbd> Replay</span>
+          </div>
         </div>
       </section>
 
-      <section class="panel">
-        <div class="panel-head">
-          <h2 class="panel-title">Apps <span id="appCount" class="panel-meta">0</span></h2>
-          <div class="apps-controls">
-            <input type="text" class="search-input" id="appSearch" placeholder="Filter apps" aria-label="Filter apps" />
+      <!-- Apps Card (Print Log Toolbar style) -->
+      <section class="card">
+        <div class="card-hdr">
+          <div class="card-title-wrap">
+            <h2 class="card-title">Apps &amp; Inputs</h2>
+            <span id="appCount" class="badge">0 APPS</span>
+          </div>
+          <div class="btn-group" id="appFilterGroup" role="tablist" aria-label="Filter apps">
+            <button type="button" class="active" data-filter="all">All</button>
+            <button type="button" data-filter="pinned">Pinned</button>
+            <button type="button" data-filter="tvin">Inputs</button>
           </div>
         </div>
 
-        <div id="favSection" style="display:none; margin-bottom:18px;">
-          <p class="apps-section-label">Pinned</p>
-          <div id="favGrid" class="apps-grid"></div>
+        <div class="apps-toolbar">
+          <input type="text" class="search-input" id="appSearch" placeholder="Search apps or inputs…" aria-label="Filter apps" />
         </div>
 
-        <p class="apps-section-label" id="allAppsLabel" style="display:none;">All apps</p>
-        <div id="appsGrid" class="apps-grid all-apps">
-          <div class="empty-state">Connect to a Roku TV to load installed apps</div>
+        <div class="card-body">
+          <div id="appsGrid" class="apps-grid">
+            <div class="empty-state">Connect to a Roku TV to load installed apps</div>
+          </div>
         </div>
       </section>
 
-      <section class="panel">
-        <div class="panel-head" style="margin-bottom:0;">
-          <h2 class="panel-title">Device info</h2>
+      <!-- Device Info Table -->
+      <section class="card">
+        <div class="card-hdr">
+          <h2 class="card-title">Device Info</h2>
           <button class="btn btn-sm btn-ghost" id="toggleInfoBtn" type="button">Show</button>
         </div>
-        <div id="infoWrap" style="display:none; margin-top:16px;">
-          <div id="infoGrid" class="info-grid"></div>
-          <div id="shareBox" class="share-box" style="display:none;">
-            <span class="k">Open from another Mac or phone on the same Wi-Fi</span>
+        <div id="infoWrap" style="display:none;">
+          <table class="info-table"><tbody id="infoBody"></tbody></table>
+          <div id="shareBox" class="share-strip" style="display:none;">
+            <span>Open from another Mac or phone on the same Wi-Fi</span>
             <code id="shareUrl">--</code>
           </div>
         </div>
@@ -1066,16 +1250,16 @@
   <!-- Discover TV Modal -->
   <div class="modal-backdrop" id="discoverModal" role="dialog" aria-modal="true" aria-labelledby="discoverTitle">
     <div class="modal">
-      <div class="modal-head">
-        <h3 id="discoverTitle">Find Roku TV</h3>
+      <div class="card-hdr">
+        <h3 class="card-title" id="discoverTitle">Find Roku TV</h3>
         <button class="btn btn-sm btn-ghost btn-icon" id="closeModalBtn" type="button" aria-label="Close">
           <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
-      <div id="deviceList" class="device-list">
-        <div class="empty-state">Scanning your Wi-Fi network...</div>
+      <div id="deviceList" class="modal-body">
+        <div class="empty-state">Scanning your Wi-Fi network…</div>
       </div>
-      <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <div class="modal-ftr">
         <button class="btn btn-sm" id="rescanBtn" type="button">Scan again</button>
       </div>
     </div>
@@ -1085,13 +1269,19 @@
 
   <script>
     const STAR_ICON = '<svg class="icon" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+    const TV_FALLBACK_ICON = '<svg class="icon" viewBox="0 0 24 24"><rect width="20" height="15" x="2" y="7" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg>';
+    const INPUT_FALLBACK_ICON = '<svg class="icon" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="14" y1="12" x2="18" y2="12"/></svg>';
+    const APP_FALLBACK_ICON = '<svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>';
 
     let tvIp = localStorage.getItem("roku_tv_ip") || "";
     let savedTVs = JSON.parse(localStorage.getItem("roku_saved_tvs") || "[]");
     let favIds = new Set(JSON.parse(localStorage.getItem("roku_fav_apps") || "[]"));
     let apps = [];
+    let appFilter = "all";
     let activeAppId = null;
+    let activeUiLocation = null;
     let pollTimer = null;
+    const failedIcons = new Set();
     const parser = new DOMParser();
 
     const $ = (id) => document.getElementById(id);
@@ -1148,6 +1338,99 @@
       return node ? node.textContent.trim() : "";
     }
 
+    function iconUrl(id) {
+      return `/roku/query/icon/${encodeURIComponent(id)}?ip=${encodeURIComponent(tvIp)}`;
+    }
+
+    function fallbackSvgFor(id, type) {
+      const s = String(id || "");
+      if (s.includes("dtv") || type === "home") return TV_FALLBACK_ICON;
+      if (s.startsWith("tvinput.") || type === "tvin") return INPUT_FALLBACK_ICON;
+      return APP_FALLBACK_ICON;
+    }
+
+    function setSmartIcon(container, candidates, type) {
+      const valid = candidates.filter(Boolean);
+      const key = `${tvIp}:${valid.join("|")}:${type || ""}`;
+      if (container.dataset.iconKey === key) return;
+      container.dataset.iconKey = key;
+
+      let idx = 0;
+      const tryNext = () => {
+        while (idx < valid.length && failedIcons.has(`${tvIp}:${valid[idx]}`)) {
+          idx++;
+        }
+        if (idx >= valid.length) {
+          container.innerHTML = fallbackSvgFor(valid[0], type);
+          return;
+        }
+        const candidate = valid[idx++];
+        const img = document.createElement("img");
+        img.alt = "";
+        img.loading = "lazy";
+        img.src = iconUrl(candidate);
+        img.onerror = () => {
+          failedIcons.add(`${tvIp}:${candidate}`);
+          tryNext();
+        };
+        container.innerHTML = "";
+        container.appendChild(img);
+      };
+      tryNext();
+    }
+
+    function isActiveApp(app) {
+      return app.id === activeAppId || (activeUiLocation && app.id === activeUiLocation);
+    }
+
+    function renderInputs() {
+      const defaults = [
+        { id: "tvinput.hdmi1", key: "InputHDMI1", label: "HDMI 1", port: "HDMI1" },
+        { id: "tvinput.hdmi2", key: "InputHDMI2", label: "HDMI 2", port: "HDMI2" },
+        { id: "tvinput.hdmi3", key: "InputHDMI3", label: "HDMI 3", port: "HDMI3" },
+        { id: "tvinput.hdmi4", key: "InputHDMI4", label: "HDMI 4", port: "HDMI4" },
+        { id: "tvinput.dtv", key: "InputTuner", label: "Live TV", port: "DTV" },
+        { id: "tvinput.cvbs", key: "InputAV1", label: "AV", port: "AV1" },
+      ];
+      const byId = new Map(apps.map((a) => [a.id, a]));
+      const grid = $("inputsGrid");
+      grid.innerHTML = defaults.map((def) => {
+        const match = byId.get(def.id);
+        const name = match ? match.name.replace(/\u00a0/g, " ") : def.label;
+        const active = activeAppId === def.id || activeUiLocation === def.id;
+        return `<button class="input-key${active ? " active" : ""}" data-key="${def.key}" type="button" title="Switch to ${escapeHtml(name)}">
+          <span class="ik-name">${escapeHtml(name)}</span>
+          <span class="ik-port">${def.port}</span>
+        </button>`;
+      }).join("");
+      grid.querySelectorAll("[data-key]").forEach(bindRemoteButton);
+    }
+
+    function renderTvSelect() {
+      const sel = $("tvSelect");
+      if (!Array.isArray(savedTVs) || savedTVs.length < 2) {
+        sel.style.display = "none";
+        return;
+      }
+      sel.innerHTML = savedTVs
+        .map((tv) => `<option value="${escapeHtml(tv.ip)}">${escapeHtml(tv.name || tv.ip)}</option>`)
+        .join("");
+      sel.value = tvIp;
+      sel.style.display = "inline-block";
+    }
+
+    function upsertSavedTV(name, ip) {
+      if (!ip) return;
+      const idx = savedTVs.findIndex((t) => t.ip === ip);
+      if (idx >= 0) {
+        if (name) savedTVs[idx].name = name;
+      } else {
+        savedTVs.push({ name: name || ip, ip });
+      }
+      localStorage.setItem("roku_saved_tvs", JSON.stringify(savedTVs));
+      renderTvSelect();
+    }
+
     async function sendKey(key) {
       if (!tvIp) {
         toast("Connect to a TV first");
@@ -1201,46 +1484,47 @@
 
     function createAppTile(app) {
       const tile = document.createElement("div");
-      tile.className = "app-tile" + (app.id === activeAppId ? " active" : "");
-      tile.title = app.name;
+      const cleanName = app.name.replace(/\u00a0/g, " ");
+      tile.className = "app-tile" + (isActiveApp(app) ? " active" : "");
+      tile.title = cleanName;
       const isFav = favIds.has(app.id);
       tile.innerHTML = `
-        <button class="fav-btn ${isFav ? "is-fav" : ""}" type="button" aria-label="${isFav ? "Unpin" : "Pin"} ${escapeHtml(app.name)}" title="${isFav ? "Unpin" : "Pin to top"}">${STAR_ICON}</button>
-        <img src="/roku/query/icon/${encodeURIComponent(app.id)}?ip=${encodeURIComponent(tvIp)}" alt="" loading="lazy" />
-        <span class="app-name">${escapeHtml(app.name)}</span>
+        <button class="fav-btn ${isFav ? "is-fav" : ""}" type="button" aria-label="${isFav ? "Unpin" : "Pin"} ${escapeHtml(cleanName)}" title="${isFav ? "Unpin" : "Pin"}">${STAR_ICON}</button>
+        <div class="tile-media"></div>
+        <span class="app-name">${escapeHtml(cleanName)}</span>
       `;
-      tile.addEventListener("click", () => launchApp(app.id, app.name));
+      setSmartIcon(tile.querySelector(".tile-media"), [app.id], app.type);
+      tile.addEventListener("click", () => launchApp(app.id, cleanName));
       tile.querySelector(".fav-btn").addEventListener("click", (e) => toggleFav(app.id, e));
       return tile;
     }
 
     function renderApps() {
       const q = $("appSearch").value.trim().toLowerCase();
-      const filtered = apps.filter((a) => a.name.toLowerCase().includes(q));
-      $("appCount").textContent = filtered.length;
+      let list = apps.slice();
+      if (appFilter === "pinned") list = list.filter((a) => favIds.has(a.id));
+      else if (appFilter === "tvin") list = list.filter((a) => a.type === "tvin" || a.id.startsWith("tvinput."));
+      if (q) list = list.filter((a) => a.name.replace(/\u00a0/g, " ").toLowerCase().includes(q));
 
-      const favApps = filtered.filter((a) => favIds.has(a.id));
-      const favSection = $("favSection");
-      const favGrid = $("favGrid");
-      const allLabel = $("allAppsLabel");
-      const grid = $("appsGrid");
-
-      favGrid.innerHTML = "";
-      if (favApps.length > 0 && !q) {
-        favSection.style.display = "block";
-        allLabel.style.display = "block";
-        favApps.forEach((a) => favGrid.appendChild(createAppTile(a)));
-      } else {
-        favSection.style.display = "none";
-        allLabel.style.display = "none";
+      // Pinned items float to top in "All" view
+      if (appFilter === "all") {
+        list.sort((a, b) => Number(favIds.has(b.id)) - Number(favIds.has(a.id)));
       }
 
+      $("appCount").textContent = `${list.length} ${list.length === 1 ? "APP" : "APPS"}`;
+      const grid = $("appsGrid");
       grid.innerHTML = "";
-      if (filtered.length === 0) {
-        grid.innerHTML = `<div class="empty-state">${apps.length === 0 ? "Connect to a Roku TV to load installed apps" : "No matching apps"}</div>`;
+
+      if (list.length === 0) {
+        const msg = apps.length === 0
+          ? "Connect to a Roku TV to load installed apps"
+          : appFilter === "pinned"
+            ? "Star any app to pin it here"
+            : "No matching apps";
+        grid.innerHTML = `<div class="empty-state">${msg}</div>`;
         return;
       }
-      filtered.forEach((a) => grid.appendChild(createAppTile(a)));
+      list.forEach((a) => grid.appendChild(createAppTile(a)));
     }
 
     function populateInfo(doc) {
@@ -1255,9 +1539,9 @@
         ["Time zone", xmlText(doc, "time-zone-name")],
         ["Power mode", xmlText(doc, "power-mode")],
       ];
-      $("infoGrid").innerHTML = fields
+      $("infoBody").innerHTML = fields
         .filter(([, v]) => v)
-        .map(([k, v]) => `<div class="info-item"><div class="k">${escapeHtml(k)}</div><div class="v">${escapeHtml(v)}</div></div>`)
+        .map(([k, v]) => `<tr><td class="k">${escapeHtml(k)}</td><td class="v">${escapeHtml(v)}</td></tr>`)
         .join("");
     }
 
@@ -1288,32 +1572,50 @@
         upsertSavedTV(name, tvIp);
 
         const power = xmlText(devDoc, "power-mode") || "Unknown";
-        $("powerBadge").textContent = power === "PowerOn" ? "On" : power === "DisplayOff" ? "Standby" : power;
+        const isOn = power === "PowerOn";
+        const pBadge = $("powerBadge");
+        pBadge.textContent = isOn ? "ONLINE" : power === "DisplayOff" ? "STANDBY" : power.toUpperCase();
+        pBadge.className = "badge " + (isOn ? "ok" : "warn");
+
+        $("kpiPower").textContent = isOn ? "On" : power === "DisplayOff" ? "Standby" : power;
+        $("kpiPower").className = "kpi-val " + (isOn ? "is-ok" : "");
+        $("kpiIp").textContent = tvIp;
 
         const appNode = appDoc.querySelector("app");
-        const appName = appNode ? appNode.textContent.trim() : "Home";
+        const rawAppName = appNode ? appNode.textContent.replace(/\u00a0/g, " ").trim() : "Home";
         const newAppId = appNode ? appNode.getAttribute("id") : null;
-        const appChanged = newAppId !== activeAppId;
+        const newUiLoc = appNode ? appNode.getAttribute("ui-location") : null;
+        const appType = appNode ? (appNode.getAttribute("type") || "appl") : "home";
+        const changed = newAppId !== activeAppId || newUiLoc !== activeUiLocation;
         activeAppId = newAppId;
+        activeUiLocation = newUiLoc;
+
+        const matchedApp = apps.find((a) => a.id === activeUiLocation || a.id === activeAppId);
+        const displayTitle = matchedApp ? matchedApp.name.replace(/\u00a0/g, " ") : (rawAppName || "Roku Home");
+
+        $("kpiActive").textContent = displayTitle;
+        $("kpiType").textContent = newUiLoc || appType;
 
         const playerNode = mediaDoc.querySelector("player");
         const state = playerNode ? (playerNode.getAttribute("state") || "idle") : "idle";
         const stateEl = $("playerState");
-        stateEl.textContent = state;
-        stateEl.classList.toggle("playing", state === "play");
+        stateEl.textContent = state.toUpperCase();
+        stateEl.className = "badge " + (state === "play" ? "ok" : "");
+        $("kpiPlayer").textContent = state.charAt(0).toUpperCase() + state.slice(1);
 
-        $("nowTitle").textContent = appName || "Roku Home";
         const model = xmlText(devDoc, "model-name");
         const osVer = `${xmlText(devDoc, "software-version")}.${xmlText(devDoc, "software-build")}`.replace(/^\./, "");
-        $("nowSub").textContent = [model, osVer ? `Roku OS ${osVer}` : ""].filter(Boolean).join(" · ");
+        $("kpiModel").textContent = model || "Roku TV";
+        $("kpiOs").textContent = osVer ? `Roku OS ${osVer}` : "--";
 
-        const nowIcon = $("nowIcon");
-        if (activeAppId && activeAppId !== "562859") {
-          const src = `/roku/query/icon/${encodeURIComponent(activeAppId)}?ip=${encodeURIComponent(tvIp)}`;
-          if (!nowIcon.querySelector("img") || nowIcon.querySelector("img").getAttribute("src") !== src) {
-            nowIcon.innerHTML = `<img src="${src}" alt="" />`;
-          }
-        }
+        $("nowTitle").textContent = displayTitle;
+        $("nowSub").textContent = [model, osVer ? `Roku OS ${osVer}` : "", newUiLoc ? newUiLoc : ""].filter(Boolean).join(" · ");
+
+        // Prefer ui-location icon (e.g. tvinput.dtv) when numeric active-app id 404s on Live TV
+        const iconCandidates = [];
+        if (activeUiLocation && activeUiLocation !== "home") iconCandidates.push(activeUiLocation);
+        if (activeAppId && activeAppId !== "562859") iconCandidates.push(activeAppId);
+        setSmartIcon($("nowIcon"), iconCandidates, appType);
 
         const posRaw = xmlText(mediaDoc, "position");
         const durRaw = xmlText(mediaDoc, "duration");
@@ -1324,22 +1626,36 @@
           progWrap.classList.add("show");
           const pct = Math.max(0, Math.min(100, (posMs / durMs) * 100));
           $("progressFill").style.width = `${pct}%`;
-          $("posTime").textContent = formatMs(posRaw);
-          $("durTime").textContent = formatMs(durRaw);
+          const pTxt = formatMs(posRaw);
+          const dTxt = formatMs(durRaw);
+          $("posTime").textContent = pTxt;
+          $("durTime").textContent = dTxt;
+          $("kpiPos").textContent = `${pTxt} / ${dTxt}`;
         } else {
           progWrap.classList.remove("show");
+          $("kpiPos").textContent = activeUiLocation === "tvinput.dtv" ? "Live broadcast" : "--";
         }
 
-        if (appChanged) renderApps();
+        if (changed) {
+          renderApps();
+          renderInputs();
+        }
         populateInfo(devDoc);
-        $("lastPoll").textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        $("lastPoll").textContent = new Date().toLocaleTimeString([], { hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit" });
       } catch (err) {
         const dot = $("connDot");
         dot.classList.remove("online");
         dot.classList.add("offline");
-        $("powerBadge").textContent = "Offline";
-        $("playerState").textContent = "offline";
-        $("playerState").classList.remove("playing");
+        const pBadge = $("powerBadge");
+        pBadge.textContent = "OFFLINE";
+        pBadge.className = "badge err";
+        $("playerState").textContent = "OFFLINE";
+        $("playerState").className = "badge err";
+        $("kpiPower").textContent = "Offline";
+        $("kpiPower").className = "kpi-val is-err";
+        $("kpiIp").textContent = tvIp || "--";
+        $("kpiPlayer").textContent = "Offline";
+
         const msg = String(err && err.message || "");
         if (/no route to host|errno 65|local network|offline/i.test(msg)) {
           $("nowTitle").textContent = "Local Network access blocked";
@@ -1350,6 +1666,8 @@
             ? `${tvIp}: ${msg}`
             : `Check that ${tvIp} is on the same Wi-Fi and Control by mobile apps is enabled`;
         }
+        $("nowIcon").dataset.iconKey = "";
+        $("nowIcon").innerHTML = TV_FALLBACK_ICON;
         $("progressWrap").classList.remove("show");
       }
     }
@@ -1366,32 +1684,8 @@
           type: el.getAttribute("type"),
         }));
         renderApps();
+        renderInputs();
       } catch {}
-    }
-
-    function renderTvSelect() {
-      const sel = $("tvSelect");
-      if (!Array.isArray(savedTVs) || savedTVs.length < 2) {
-        sel.style.display = "none";
-        return;
-      }
-      sel.innerHTML = savedTVs
-        .map((tv) => `<option value="${escapeHtml(tv.ip)}">${escapeHtml(tv.name || tv.ip)}</option>`)
-        .join("");
-      sel.value = tvIp;
-      sel.style.display = "inline-block";
-    }
-
-    function upsertSavedTV(name, ip) {
-      if (!ip) return;
-      const idx = savedTVs.findIndex((t) => t.ip === ip);
-      if (idx >= 0) {
-        if (name) savedTVs[idx].name = name;
-      } else {
-        savedTVs.push({ name: name || ip, ip });
-      }
-      localStorage.setItem("roku_saved_tvs", JSON.stringify(savedTVs));
-      renderTvSelect();
     }
 
     function connectTo(ip, name) {
@@ -1401,16 +1695,18 @@
       upsertSavedTV(name, tvIp);
       apps = [];
       activeAppId = null;
+      activeUiLocation = null;
+      $("nowIcon").dataset.iconKey = "";
       renderApps();
+      renderInputs();
       pollStatus();
       loadApps();
       toast(`Connected to ${name || tvIp}`);
     }
 
-    // Auto-discovery modal
     async function runDiscovery() {
       const list = $("deviceList");
-      list.innerHTML = '<div class="empty-state">Scanning your Wi-Fi network...</div>';
+      list.innerHTML = '<div class="empty-state">Scanning your Wi-Fi network…</div>';
       try {
         const res = await fetch("/discover");
         const data = await res.json();
@@ -1424,12 +1720,13 @@
           const row = document.createElement("button");
           row.type = "button";
           row.className = "device-row" + (d.ip === tvIp ? " active" : "");
+          const isOn = d.power === "PowerOn";
           row.innerHTML = `
             <div>
               <div class="device-name">${escapeHtml(d.name)}</div>
               <div class="device-sub">${escapeHtml(d.ip)}${d.model ? " · " + escapeHtml(d.model) : ""}</div>
             </div>
-            <span class="state-tag">${d.power === "PowerOn" ? "On" : "Standby"}</span>
+            <span class="badge ${isOn ? "ok" : ""}">${isOn ? "ON" : "STANDBY"}</span>
           `;
           row.addEventListener("click", () => {
             $("discoverModal").classList.remove("open");
@@ -1442,8 +1739,7 @@
       }
     }
 
-    // Bind remote buttons with optional hold-to-repeat
-    document.querySelectorAll("[data-key]").forEach((btn) => {
+    function bindRemoteButton(btn) {
       const key = btn.dataset.key;
       const repeatable = btn.dataset.repeat === "1";
       let timer = null;
@@ -1471,9 +1767,10 @@
       btn.addEventListener("pointerup", stop);
       btn.addEventListener("pointerleave", stop);
       btn.addEventListener("pointercancel", stop);
-    });
+    }
 
-    // Keyboard shortcuts
+    document.querySelectorAll("[data-key]").forEach(bindRemoteButton);
+
     const keyMap = {
       ArrowUp: "Up",
       ArrowDown: "Down",
@@ -1498,7 +1795,7 @@
 
     document.addEventListener("keydown", (e) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+      if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
       if ($("discoverModal").classList.contains("open")) {
         if (e.key === "Escape") $("discoverModal").classList.remove("open");
         return;
@@ -1509,7 +1806,6 @@
       }
     });
 
-    // Controls
     $("sendTextBtn").addEventListener("click", () => sendText($("textInput").value));
     $("textInput").addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
@@ -1519,7 +1815,17 @@
     });
 
     $("appSearch").addEventListener("input", renderApps);
+    $("appFilterGroup").querySelectorAll("button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        appFilter = btn.dataset.filter;
+        $("appFilterGroup").querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
+        renderApps();
+      });
+    });
+
     $("refreshAllBtn").addEventListener("click", () => {
+      failedIcons.clear();
+      $("nowIcon").dataset.iconKey = "";
       pollStatus();
       loadApps();
       toast("Refreshed");
@@ -1555,6 +1861,7 @@
 
     // Boot
     (async () => {
+      $("nowIcon").innerHTML = TV_FALLBACK_ICON;
       try {
         const cfg = await (await fetch("/config")).json();
         if (Array.isArray(cfg.tvs)) {
