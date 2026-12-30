@@ -371,7 +371,7 @@
 
     .remote-body {
       flex: 1; min-height: 0; display: flex; flex-direction: column;
-      justify-content: space-between; gap: 8px; padding: 12px;
+      justify-content: space-between; gap: 6px; padding: 10px;
       background: var(--bg-body); overflow-y: auto;
     }
     .key-group {
@@ -384,49 +384,72 @@
 
     .rkey {
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 3px; height: 44px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+      gap: 3px; height: 40px; border: 1px solid var(--border); border-radius: var(--radius-sm);
       background: var(--bg-card); color: var(--text-heading); font-size: 12px; font-weight: 500;
       cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: pan-y;
       transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), transform 65ms var(--ease);
     }
     .rkey:hover { background: var(--bg-hover); border-color: var(--border-focus); }
     .rkey.pressed { transform: scale(0.97); background: var(--bg-hover); border-color: var(--border-focus); }
-    .rkey.is-row { flex-direction: row; gap: 6px; height: 44px; }
+    .rkey.is-row { flex-direction: row; gap: 6px; height: 40px; }
     .rkey.is-roku { background: var(--roku); border-color: var(--roku); color: #fff; }
     .rkey.is-roku:hover, .rkey.is-roku.pressed { background: var(--roku-hi); border-color: var(--roku-hi); }
     .rkey.is-danger { background: var(--err-bg); border-color: var(--err-bd); color: var(--err-fg); }
     .rkey.is-danger.pressed { background: rgba(229, 72, 77, 0.28); }
     .rkey.is-power-off { background: var(--roku-bg); border-color: var(--roku-bd); color: var(--roku-fg); }
 
+    .power-row { display: flex; justify-content: center; flex-shrink: 0; }
+    .power-key {
+      width: 44px; height: 44px; border-radius: 50%;
+      border: 1px solid var(--border); background: var(--bg-card);
+      color: var(--danger); display: flex; align-items: center; justify-content: center;
+      cursor: pointer; user-select: none; -webkit-user-select: none;
+    }
+    .power-key svg.icon { width: 20px; height: 20px; }
+    .power-key.is-power-off { color: var(--roku-fg); border-color: var(--roku-bd); background: var(--roku-bg); }
+    .power-key.pressed { transform: scale(0.96); background: var(--bg-hover); }
+    .nav-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; flex-shrink: 0; }
+    .nav-pair .rkey { height: 40px; border-radius: 20px; }
+
     .dpad-well {
-      flex: 1; min-height: 132px; display: flex; align-items: center; justify-content: center;
-      padding: 6px 0; background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius);
+      flex: 1; min-height: 112px; display: flex; align-items: center; justify-content: center;
+      padding: 2px 0; background: transparent; border: none;
     }
     .dpad {
-      position: relative; height: 100%; width: auto; max-height: 224px; max-width: 224px;
-      aspect-ratio: 1 / 1; border-radius: 50%;
-      background: var(--roku); border: 1px solid rgba(255,255,255,0.12);
-      display: grid; grid-template-columns: 1fr 34% 1fr; grid-template-rows: 1fr 34% 1fr;
-      align-items: center; justify-items: center; padding: 8px;
+      position: relative; width: 168px; height: 168px;
+      display: grid; grid-template-columns: 56px 56px 56px; grid-template-rows: 56px 56px 56px;
+      align-items: stretch; justify-items: stretch; background: transparent;
     }
     .dpad-btn {
-      width: 100%; height: 100%; border: none; background: transparent;
-      color: rgba(255,255,255,0.92); border-radius: 50%;
-      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      width: 100%; height: 100%; border: none; background: var(--roku);
+      color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer;
       user-select: none; touch-action: pan-y;
     }
-    .dpad-btn:hover, .dpad-btn.pressed { background: rgba(255,255,255,0.14); color: #fff; }
+    .dpad-btn:hover, .dpad-btn.pressed { background: var(--roku-hi); color: #fff; }
     .dpad-btn svg.icon { width: 20px; height: 20px; stroke-width: 2; }
-    .dpad-up { grid-column: 2; grid-row: 1; }
-    .dpad-left { grid-column: 1; grid-row: 2; }
-    .dpad-right { grid-column: 3; grid-row: 2; }
-    .dpad-down { grid-column: 2; grid-row: 3; }
+    .dpad-up { grid-column: 2; grid-row: 1; border-radius: 22px 22px 8px 8px; }
+    .dpad-left { grid-column: 1; grid-row: 2; border-radius: 22px 8px 8px 22px; }
+    .dpad-right { grid-column: 3; grid-row: 2; border-radius: 8px 22px 22px 8px; }
+    .dpad-down { grid-column: 2; grid-row: 3; border-radius: 8px 8px 22px 22px; }
     .dpad-ok {
-      grid-column: 2; grid-row: 2; width: 96%; height: 96%; border-radius: 50%;
-      border: 1px solid rgba(255,255,255,0.18); background: #18181b; color: #fff;
-      font-size: 13px; font-weight: 600; cursor: pointer; user-select: none; touch-action: pan-y;
+      grid-column: 2; grid-row: 2; width: calc(100% + 10px); height: calc(100% + 10px);
+      margin: -5px; border-radius: 50%; z-index: 1;
+      border: 3px solid var(--roku); background: #3b1760; color: #fff;
+      font-size: 13px; font-weight: 700; cursor: pointer; user-select: none; touch-action: pan-y;
     }
-    .dpad-ok.pressed { transform: scale(0.94); background: #09090b; color: var(--roku-fg); }
+    .dpad-ok.pressed { transform: scale(0.94); background: #2a1046; color: var(--roku-fg); }
+    .remote-shortcuts {
+      display: none; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; flex-shrink: 0;
+    }
+    .remote-shortcuts.show { display: grid; }
+    .remote-shortcut {
+      height: 36px; border: 1px solid var(--border); border-radius: 10px;
+      background: var(--bg-card); overflow: hidden; cursor: pointer; padding: 4px 6px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .remote-shortcut img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+    .remote-shortcut .shortcut-media { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+    .remote-shortcut .shortcut-media img { max-width: 100%; max-height: 100%; object-fit: contain; }
 
     .sleep-group {
       display: grid; grid-template-columns: repeat(5, 1fr);
@@ -466,7 +489,11 @@
     }
     .app-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .now-title { font-size: 16px; font-weight: 600; color: var(--text-heading); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .now-sub { font-size: 13px; color: var(--text-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .now-sub {
+      font-size: 13px; color: var(--text-muted); margin-top: 2px;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+      overflow: hidden; line-height: 1.3;
+    }
     .progress-wrap { margin-top: 16px; display: none; }
     .progress-wrap.show { display: block; }
     .progress-track { height: 4px; border-radius: 2px; background: var(--bg-hover); overflow: hidden; }
@@ -727,7 +754,9 @@
         flex: 0 0 auto; min-height: 0; padding: 10px 0;
         border: none; background: transparent;
       }
-      .dpad { width: 188px; height: 188px; max-height: none; max-width: none; }
+      .dpad { width: 188px; height: 188px; grid-template-columns: 62px 64px 62px; grid-template-rows: 62px 64px 62px; }
+      .power-key { width: 42px; height: 42px; }
+      .nav-pair .rkey { height: 40px; }
       .remote-inputs { display: none; }
       .remote-sleep .section-hdr span:first-child { display: none; }
       .remote-sleep .section-hdr:not(:has(#sleepHint:not(:empty))) { display: none; }
@@ -758,12 +787,15 @@
       .now-dock {
         display: flex; align-items: center; justify-content: space-between; gap: 10px;
         flex-shrink: 0; background: var(--bg-card); border-top: 1px solid var(--border);
-        padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+        padding: 6px 12px calc(6px + env(safe-area-inset-bottom, 0px));
       }
       .now-dock-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
       .now-dock .app-thumb { width: 40px; height: 32px; }
       .now-dock-title { font-size: 13px; font-weight: 600; color: var(--text-heading); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .now-dock-sub { font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .now-dock-sub {
+        font-size: 11px; color: var(--text-muted); line-height: 1.25;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      }
       #toast { bottom: max(72px, calc(64px + env(safe-area-inset-bottom, 0px))); }
 
       .modal-backdrop { align-items: flex-end; padding: 0; }
@@ -796,11 +828,13 @@
     }
 
     @media (max-width: 900px) and (max-height: 720px) {
-      .remote-body { gap: 5px; padding: 6px 10px 8px; justify-content: flex-start; }
-      .rkey, .rkey.is-row { height: 36px; }
-      .dpad-well { padding: 2px 0; }
-      .dpad { width: 132px; height: 132px; }
-      .sleep-group button { height: 36px; }
+      .remote-body { gap: 4px; padding: 4px 8px 6px; justify-content: flex-start; }
+      .dpad-well { padding: 0; }
+      .dpad { width: 108px; height: 108px; grid-template-columns: 36px 36px 36px; grid-template-rows: 36px 36px 36px; }
+      .power-key { width: 32px; height: 32px; }
+      .nav-pair .rkey, .rkey, .rkey.is-row { height: 32px; }
+      .remote-shortcut { height: 28px; }
+      .sleep-group button { height: 30px; }
     }
 
     @media (pointer: coarse) {
@@ -822,9 +856,9 @@
   <div class="app-shell">
     <header class="nav-bar">
       <div class="nav-left">
-        <button class="control-btn" id="discoverBtnMobile" type="button" title="Find Roku TVs on your Wi-Fi">
-          <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <span class="btn-label">Find TV</span>
+        <button class="control-btn" id="discoverBtnMobile" type="button" title="Switch TVs on your Wi-Fi" aria-label="Switch TVs on your Wi-Fi">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="2" y="3" width="13" height="10" rx="1.5"/><path d="M6 16h5"/><rect x="9" y="9" width="13" height="10" rx="1.5"/><path d="M13 22h5"/></svg>
+          <span class="btn-label">TVs</span>
         </button>
         <div class="brand">
           <span id="connDot" class="status-dot"></span>
@@ -836,9 +870,9 @@
 
       <div class="header-actions">
         <select id="tvSelect" class="tv-select" aria-label="Switch TV"></select>
-        <button class="btn" id="discoverBtn" type="button" title="Find Roku TVs on your Wi-Fi">
-          <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          Find TV
+        <button class="btn" id="discoverBtn" type="button" title="Switch TVs on your Wi-Fi">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="2" y="3" width="13" height="10" rx="1.5"/><path d="M6 16h5"/><rect x="9" y="9" width="13" height="10" rx="1.5"/><path d="M13 22h5"/></svg>
+          TVs
         </button>
         <div class="ip-group">
           <input type="text" id="tvIp" placeholder="192.168.1.100" aria-label="TV IP address" />
@@ -867,11 +901,12 @@
             <svg class="icon" viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="12" cy="5" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="12" cy="19" r="1.75"/></svg>
           </button>
           <div class="nav-more-menu hidden" id="navMoreMenu" role="menu">
-            <button type="button" class="nav-more-item" data-more="find" role="menuitem"><svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>Find TV</span></button>
+            <button type="button" class="nav-more-item" data-more="find" role="menuitem"><svg class="icon" viewBox="0 0 24 24"><rect x="2" y="3" width="13" height="10" rx="1.5"/><path d="M6 16h5"/><rect x="9" y="9" width="13" height="10" rx="1.5"/><path d="M13 22h5"/></svg><span>Switch TV</span></button>
             <button type="button" class="nav-more-item" data-more="connect" role="menuitem"><svg class="icon" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg><span>Connect by IP</span></button>
             <button type="button" class="nav-more-item" data-more="inspector" role="menuitem"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg><span>Inspector</span></button>
             <button type="button" class="nav-more-item" data-more="refresh" role="menuitem"><svg class="icon" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg><span>Refresh</span></button>
             <button type="button" class="nav-more-item" data-more="keyboard" role="menuitem"><svg class="icon" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/></svg><span>Keyboard</span></button>
+            <button type="button" class="nav-more-item" data-more="beep" role="menuitem"><svg class="icon" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>Find remote</span></button>
             <button type="button" class="nav-more-item" data-more="help" role="menuitem"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>Help</span></button>
           </div>
         </div>
@@ -891,18 +926,17 @@
           <span id="lastPoll" class="meta-count">--:--:--</span>
         </div>
         <div class="remote-body">
-          <div class="key-group key-group-4">
-            <button class="rkey is-danger" id="powerBtn" data-key="Power" type="button" title="Power" aria-label="Power">
-              <svg class="icon" viewBox="0 0 24 24"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></svg><span>Power</span>
+          <div class="power-row">
+            <button class="power-key is-danger" id="powerBtn" data-key="Power" type="button" title="Power" aria-label="Power">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></svg>
             </button>
+          </div>
+          <div class="nav-pair">
             <button class="rkey" data-key="Back" type="button" title="Back (Esc)">
               <svg class="icon" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg><span>Back</span>
             </button>
-            <button class="rkey is-roku" data-key="Home" type="button" title="Home (H)">
+            <button class="rkey" data-key="Home" type="button" title="Home (H)">
               <svg class="icon" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Home</span>
-            </button>
-            <button class="rkey" data-key="Info" type="button" title="Options / Info (I)">
-              <svg class="icon" viewBox="0 0 24 24"><path d="M12 2v20"/><path d="m17 5-5 7-5-7"/><path d="m17 19-5-7-5 7"/></svg><span>Info</span>
             </button>
           </div>
           <div class="dpad-well">
@@ -914,17 +948,18 @@
               <button class="dpad-btn dpad-down" data-key="Down" data-repeat="1" type="button" aria-label="Down"><svg class="icon" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
             </div>
           </div>
-          <div class="key-group key-group-4">
-            <button class="rkey" data-key="InstantReplay" type="button"><svg class="icon" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Replay</span></button>
-            <button class="rkey" data-key="Search" type="button"><svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>Search</span></button>
-            <button class="rkey" id="keyboardBtn" type="button"><svg class="icon" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/></svg><span>Keys</span></button>
-            <button class="rkey" data-key="FindRemote" type="button"><svg class="icon" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>Beep</span></button>
+          <div class="key-group key-group-3">
+            <button class="rkey" data-key="InstantReplay" type="button" title="Instant replay"><svg class="icon" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Replay</span></button>
+            <button class="rkey" data-key="Search" type="button" title="Search"><svg class="icon" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><path d="M12 18v4"/><path d="M8 22h8"/></svg><span>Search</span></button>
+            <button class="rkey" data-key="Info" type="button" title="Options / Info (I)"><svg class="icon" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span>Options</span></button>
           </div>
           <div class="key-group key-group-3">
             <button class="rkey" data-key="Rev" type="button"><svg class="icon" viewBox="0 0 24 24"><polygon points="11 19 2 12 11 5 11 19"/><polygon points="22 19 13 12 22 5 22 19"/></svg><span>Rev</span></button>
-            <button class="rkey is-roku" data-key="Play" type="button"><svg class="icon" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg><span>Play</span></button>
+            <button class="rkey is-roku" data-key="Play" type="button"><svg class="icon" viewBox="0 0 24 24"><polygon points="5 4 13 12 5 20 5 4"/><rect x="16" y="5" width="3" height="14" rx="0.5"/><rect x="20.5" y="5" width="3" height="14" rx="0.5"/></svg><span>Play</span></button>
             <button class="rkey" data-key="Fwd" type="button"><svg class="icon" viewBox="0 0 24 24"><polygon points="13 19 22 12 13 5 13 19"/><polygon points="2 19 11 12 2 5 2 19"/></svg><span>Fwd</span></button>
           </div>
+          <div class="remote-shortcuts" id="remoteShortcuts" aria-label="Pinned apps"></div>
+          <button id="keyboardBtn" type="button" hidden>Keys</button>
           <div class="key-group key-group-3">
             <button class="rkey" data-key="VolumeDown" data-repeat="1" type="button"><svg class="icon" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg><span>Vol -</span></button>
             <button class="rkey" data-key="VolumeMute" type="button"><svg class="icon" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg><span>Mute</span></button>
@@ -1157,7 +1192,7 @@
     <div class="modal">
       <div class="detail-grab" aria-hidden="true"><span></span></div>
       <div class="card-hdr">
-        <h3 class="card-title" id="discoverTitle">Find Roku TV</h3>
+        <h3 class="card-title" id="discoverTitle">Switch TV</h3>
         <button class="icon-btn icon-btn-sm" id="closeModalBtn" type="button" aria-label="Close">
           <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
@@ -1181,9 +1216,9 @@
       </div>
       <div class="help-body">
         <p><strong>Remote, Apps, and Status</strong> live in the top switcher.</p>
-        <p>Use <strong>Find TV</strong> or the more menu to connect. The bottom bar always shows what is playing.</p>
+        <p>Use the <strong>TVs</strong> button or the more menu to switch between Rokus on your Wi-Fi.</p>
         <p><strong>Power</strong> turns the TV on or off. Inputs live on the <strong>Apps</strong> tab.</p>
-        <p>Star an app or live channel to pin it. Open <strong>Keys</strong> when the TV is waiting for text.</p>
+        <p>Star an app to pin a shortcut on the remote. Open <strong>Keyboard</strong> from the more menu when the TV is waiting for text.</p>
         <button type="submit" class="btn btn-primary">Got it</button>
       </div>
     </form>
@@ -1600,6 +1635,7 @@
       else favIds.add(id);
       localStorage.setItem("roku_fav_apps", JSON.stringify([...favIds]));
       renderApps();
+      renderRemoteShortcuts();
     }
 
     function savePinnedChannels() {
@@ -1724,6 +1760,7 @@
     }
 
     function renderApps() {
+      renderRemoteShortcuts();
       const q = $("appSearch").value.trim().toLowerCase();
       const grid = $("appsGrid");
       grid.innerHTML = "";
@@ -1776,6 +1813,26 @@
       }
       if (showPinnedCh) pinnedCh.forEach((c) => grid.appendChild(createChannelTile(c)));
       list.forEach((a) => grid.appendChild(createAppTile(a)));
+    }
+
+    function renderRemoteShortcuts() {
+      const wrap = $("remoteShortcuts");
+      if (!wrap) return;
+      const pinned = apps.filter((a) => favIds.has(a.id)).slice(0, 4);
+      wrap.innerHTML = "";
+      wrap.classList.toggle("show", pinned.length > 0);
+      pinned.forEach((app) => {
+        const name = app.name.replace(/\u00a0/g, " ");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "remote-shortcut";
+        btn.title = name;
+        btn.setAttribute("aria-label", `Open ${name}`);
+        btn.innerHTML = `<span class="shortcut-media"></span>`;
+        setSmartIcon(btn.querySelector(".shortcut-media"), [app.id], app.type);
+        btn.addEventListener("click", () => launchApp(app.id, name));
+        wrap.appendChild(btn);
+      });
     }
 
     function populateInfo(doc) {
@@ -1900,8 +1957,10 @@
 
         $("nowTitle").textContent = displayTitle;
         $("nowSub").textContent = nowSubText || [model, osVer ? `Roku OS ${osVer}` : "", newUiLoc ? newUiLoc : ""].filter(Boolean).join(" · ");
+        $("nowSub").title = $("nowSub").textContent;
         $("dockTitle").textContent = displayTitle;
         $("dockSub").textContent = $("nowSub").textContent;
+        $("dockSub").title = $("dockSub").textContent;
         $("dockState").textContent = stateLabel;
         $("dockState").className = "badge " + (state === "play" ? "ok" : "");
 
@@ -1982,6 +2041,8 @@
         }
         $("dockTitle").textContent = $("nowTitle").textContent;
         $("dockSub").textContent = $("nowSub").textContent;
+        $("dockSub").title = $("dockSub").textContent;
+        $("nowSub").title = $("nowSub").textContent;
         $("dockState").textContent = "Offline";
         $("dockState").className = "badge err";
         $("nowIcon").dataset.iconKey = "";
@@ -2427,6 +2488,8 @@
           $("refreshAllBtn").click();
         } else if (action === "keyboard") {
           $("keyboardBtn").click();
+        } else if (action === "beep") {
+          sendKey("FindRemote");
         } else if (action === "help") {
           $("helpDialog").showModal();
           localStorage.setItem("roku_help_seen", "1");
