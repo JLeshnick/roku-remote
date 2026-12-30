@@ -324,18 +324,34 @@ final class LocalRokuServer {
             let devices = discoverRokus(config: localConfig)
             sendJSON(fd, status: 200, object: ["devices": devices])
         } else if path.hasPrefix("/roku/") && (method == "GET" || method == "POST") {
-            proxyRoku(fd, method: method, path: path, ip: (qs["ip"] ?? localConfig.defaultIp).trimmingCharacters(in: .whitespaces))
+            let extra = qs.filter { $0.key != "ip" }
+                .map { k, v in
+                    let ek = k.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? k
+                    let ev = v.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? v
+                    return "\(ek)=\(ev)"
+                }
+                .joined(separator: "&")
+            proxyRoku(
+                fd,
+                method: method,
+                path: path,
+                extraQuery: extra,
+                ip: (qs["ip"] ?? localConfig.defaultIp).trimmingCharacters(in: .whitespaces)
+            )
         } else {
             send(fd, status: 404, reason: "Not Found", contentType: "text/plain; charset=utf-8", body: Data("Not found".utf8))
         }
     }
 
-    private func proxyRoku(_ fd: Int32, method: String, path: String, ip: String) {
+    private func proxyRoku(_ fd: Int32, method: String, path: String, extraQuery: String, ip: String) {
         guard isAllowedLocalIPv4(ip) else {
             sendJSON(fd, status: 400, object: ["error": "Invalid TV IP address"])
             return
         }
-        let rokuPath = String(path.dropFirst("/roku".count))
+        var rokuPath = String(path.dropFirst("/roku".count))
+        if !extraQuery.isEmpty {
+            rokuPath += "?\(extraQuery)"
+        }
         guard let url = URL(string: "http://\(ip):8060\(rokuPath)") else {
             sendJSON(fd, status: 400, object: ["error": "Invalid Roku request path"])
             return

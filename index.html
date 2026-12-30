@@ -974,6 +974,51 @@
 
     .tile-media svg.icon { width: 20px; height: 20px; opacity: 0.7; }
 
+    .ch-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(160deg, #1e232e 0%, #12151c 100%);
+      color: var(--text);
+      padding: 4px;
+    }
+
+    .ch-num {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      line-height: 1.05;
+    }
+
+    .ch-call {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      color: var(--accent-fg);
+      margin-top: 2px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .pin-live-btn {
+      flex-shrink: 0;
+      display: none;
+    }
+
+    .pin-live-btn.is-pinned {
+      color: var(--warn-fg);
+      border-color: var(--warn-bd);
+      background: var(--warn-bg);
+    }
+
     .app-name {
       font-size: 11.5px;
       font-weight: 500;
@@ -1652,6 +1697,10 @@
                 <div class="now-sub" id="nowSub">Make sure your Mac and Roku TV are on the same Wi-Fi</div>
               </div>
             </div>
+            <button class="btn btn-sm pin-live-btn" id="pinLiveBtn" type="button" title="Pin current live channel">
+              <svg class="icon" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <span id="pinLiveLbl">Pin Channel</span>
+            </button>
           </div>
 
           <div class="progress-wrap" id="progressWrap">
@@ -1687,6 +1736,7 @@
           <div class="btn-group" id="appFilterGroup" role="tablist" aria-label="Filter apps">
             <button type="button" class="active" data-filter="all">All</button>
             <button type="button" data-filter="pinned">Pinned</button>
+            <button type="button" data-filter="channels">Channels</button>
             <button type="button" data-filter="tvin">Inputs</button>
           </div>
         </div>
@@ -1852,7 +1902,10 @@
     let tvIp = localStorage.getItem("roku_tv_ip") || "";
     let savedTVs = JSON.parse(localStorage.getItem("roku_saved_tvs") || "[]");
     let favIds = new Set(JSON.parse(localStorage.getItem("roku_fav_apps") || "[]"));
+    let pinnedChannels = JSON.parse(localStorage.getItem("roku_pinned_channels") || "[]");
     let apps = [];
+    let tvChannels = [];
+    let activeLiveChannel = null;
     let appFilter = "all";
     let activeAppId = null;
     let activeUiLocation = null;
@@ -2044,8 +2097,9 @@
       }, 1000);
     }
 
-    function api(path, method = "GET") {
-      return fetch(`/roku${path}?ip=${encodeURIComponent(tvIp)}`, { method });
+    function api(path, method = "GET", extraParams = {}) {
+      const params = new URLSearchParams({ ip: tvIp, ...extraParams });
+      return fetch(`/roku${path}?${params.toString()}`, { method });
     }
 
     function xmlText(doc, tag) {
@@ -2250,6 +2304,110 @@
       renderApps();
     }
 
+    function savePinnedChannels() {
+      localStorage.setItem("roku_pinned_channels", JSON.stringify(pinnedChannels));
+    }
+
+    function isChannelPinned(num) {
+      return pinnedChannels.some((c) => c.number === num);
+    }
+
+    function togglePinChannel(ch, e) {
+      if (e) e.stopPropagation();
+      if (!ch || !ch.number) return;
+      const idx = pinnedChannels.findIndex((c) => c.number === ch.number);
+      if (idx >= 0) {
+        pinnedChannels.splice(idx, 1);
+        toast(`Unpinned ch ${ch.number}`);
+      } else {
+        pinnedChannels.push({ number: ch.number, name: ch.name || `Ch ${ch.number}` });
+        toast(`Pinned ${ch.number}${ch.name ? " " + ch.name : ""}`);
+      }
+      savePinnedChannels();
+      updatePinLiveBtn();
+      renderApps();
+    }
+
+    function updatePinLiveBtn() {
+      const btn = $("pinLiveBtn");
+      if (!activeLiveChannel || !activeLiveChannel.number) {
+        btn.style.display = "none";
+        return;
+      }
+      const pinned = isChannelPinned(activeLiveChannel.number);
+      btn.style.display = "inline-flex";
+      btn.classList.toggle("is-pinned", pinned);
+      $("pinLiveLbl").textContent = pinned
+        ? `Pinned ${activeLiveChannel.number}`
+        : `Pin ${activeLiveChannel.number}`;
+    }
+
+    async function tuneChannel(number, name) {
+      if (!tvIp || !number) return;
+      const t0 = performance.now();
+      const label = `${number}${name ? " " + name : ""}`;
+      try {
+        const res = await api("/launch/tvinput.dtv", "POST", { ch: number });
+        const ms = performance.now() - t0;
+        addLogEntry({
+          type: "app",
+          command: `POST /launch/tvinput.dtv?ch=${number}`,
+          status: `${res.status} ${res.statusText || (res.ok ? "OK" : "ERR")}`.trim(),
+          ok: res.ok,
+          ms,
+          detail: label,
+        });
+        if (!res.ok) throw new Error();
+        toast(`Tuning to ${label}`);
+        setTimeout(pollStatus, 900);
+      } catch {
+        toast(`Could not tune to ${label}`);
+      }
+    }
+
+    async function loadTvChannels() {
+      if (!tvIp) return;
+      try {
+        const res = await api("/query/tv-channels");
+        if (!res.ok) return;
+        const doc = parser.parseFromString(await res.text(), "text/xml");
+        tvChannels = Array.from(doc.querySelectorAll("channel")).map((el) => {
+          const get = (t) => {
+            const n = el.querySelector(t);
+            return n ? n.textContent.trim() : "";
+          };
+          return {
+            number: get("number") || get("channel-id"),
+            name: get("name"),
+            network: get("broadcast-network-label"),
+          };
+        }).filter((c) => c.number);
+        renderApps();
+      } catch {}
+    }
+
+    function createChannelTile(ch) {
+      const tile = document.createElement("div");
+      const isAct = activeLiveChannel && activeLiveChannel.number === ch.number;
+      const isFav = isChannelPinned(ch.number);
+      const displayName = ch.name || `Channel ${ch.number}`;
+      tile.className = "app-tile" + (isAct ? " active" : "");
+      tile.title = `Tune to ${ch.number} ${displayName}`;
+      tile.innerHTML = `
+        <button class="fav-btn ${isFav ? "is-fav" : ""}" type="button" aria-label="${isFav ? "Unpin" : "Pin"} ${escapeHtml(displayName)}" title="${isFav ? "Unpin" : "Pin channel"}">${STAR_ICON}</button>
+        <div class="tile-media">
+          <div class="ch-badge">
+            <span class="ch-num">${escapeHtml(ch.number)}</span>
+            <span class="ch-call">${escapeHtml(ch.name || "LIVE")}</span>
+          </div>
+        </div>
+        <span class="app-name">${escapeHtml(displayName)}</span>
+      `;
+      tile.addEventListener("click", () => tuneChannel(ch.number, ch.name));
+      tile.querySelector(".fav-btn").addEventListener("click", (e) => togglePinChannel(ch, e));
+      return tile;
+    }
+
     function createAppTile(app) {
       const tile = document.createElement("div");
       const cleanName = app.name.replace(/\u00a0/g, " ");
@@ -2269,29 +2427,56 @@
 
     function renderApps() {
       const q = $("appSearch").value.trim().toLowerCase();
+      const grid = $("appsGrid");
+      grid.innerHTML = "";
+
+      if (appFilter === "channels") {
+        let chList = tvChannels.slice();
+        if (q) {
+          chList = chList.filter((c) =>
+            c.number.toLowerCase().includes(q) || (c.name || "").toLowerCase().includes(q)
+          );
+        }
+        chList.sort((a, b) => Number(isChannelPinned(b.number)) - Number(isChannelPinned(a.number)));
+        $("appCount").textContent = `${chList.length} ${chList.length === 1 ? "CHANNEL" : "CHANNELS"}`;
+        if (chList.length === 0) {
+          grid.innerHTML = `<div class="empty-state">${tvChannels.length === 0 ? "No antenna / live TV channels reported by this TV" : "No matching channels"}</div>`;
+          return;
+        }
+        chList.forEach((c) => grid.appendChild(createChannelTile(c)));
+        return;
+      }
+
+      let pinnedCh = pinnedChannels.slice();
+      if (q) {
+        pinnedCh = pinnedCh.filter((c) =>
+          c.number.toLowerCase().includes(q) || (c.name || "").toLowerCase().includes(q)
+        );
+      }
+
       let list = apps.slice();
       if (appFilter === "pinned") list = list.filter((a) => favIds.has(a.id));
       else if (appFilter === "tvin") list = list.filter((a) => a.type === "tvin" || a.id.startsWith("tvinput."));
       if (q) list = list.filter((a) => a.name.replace(/\u00a0/g, " ").toLowerCase().includes(q));
 
-      // Pinned items float to top in "All" view
       if (appFilter === "all") {
         list.sort((a, b) => Number(favIds.has(b.id)) - Number(favIds.has(a.id)));
       }
 
-      $("appCount").textContent = `${list.length} ${list.length === 1 ? "APP" : "APPS"}`;
-      const grid = $("appsGrid");
-      grid.innerHTML = "";
+      const showPinnedCh = appFilter === "pinned" || appFilter === "all";
+      const total = list.length + (showPinnedCh ? pinnedCh.length : 0);
+      $("appCount").textContent = `${total} ${total === 1 ? "ITEM" : "ITEMS"}`;
 
-      if (list.length === 0) {
+      if (total === 0) {
         const msg = apps.length === 0
           ? "Connect to a Roku TV to load installed apps"
           : appFilter === "pinned"
-            ? "Star any app to pin it here"
+            ? "Star any app or live channel to pin it here"
             : "No matching apps";
         grid.innerHTML = `<div class="empty-state">${msg}</div>`;
         return;
       }
+      if (showPinnedCh) pinnedCh.forEach((c) => grid.appendChild(createChannelTile(c)));
       list.forEach((a) => grid.appendChild(createAppTile(a)));
     }
 
@@ -2361,10 +2546,41 @@
         activeUiLocation = newUiLoc;
 
         const matchedApp = apps.find((a) => a.id === activeUiLocation || a.id === activeAppId);
-        const displayTitle = matchedApp ? matchedApp.name.replace(/\u00a0/g, " ") : (rawAppName || "Roku Home");
+        let displayTitle = matchedApp ? matchedApp.name.replace(/\u00a0/g, " ") : (rawAppName || "Roku Home");
+        let nowSubText = "";
+        let kpiActiveVal = displayTitle;
+        let kpiTypeVal = newUiLoc || appType;
+        let kpiPosOverride = null;
 
-        $("kpiActive").textContent = displayTitle;
-        $("kpiType").textContent = newUiLoc || appType;
+        // Enrich Live TV with active channel number, callsign, program title, & signal
+        if (newUiLoc === "tvinput.dtv") {
+          try {
+            const chRes = await api("/query/tv-active-channel");
+            if (chRes.ok) {
+              const chDoc = parser.parseFromString(await chRes.text(), "text/xml");
+              const chNum = xmlText(chDoc, "number") || xmlText(chDoc, "channel-id");
+              const chName = xmlText(chDoc, "name");
+              const progTitle = xmlText(chDoc, "program-title");
+              const progDesc = xmlText(chDoc, "program-description");
+              const sigMode = xmlText(chDoc, "signal-mode");
+              const sigQual = xmlText(chDoc, "signal-quality");
+              if (chNum) {
+                activeLiveChannel = { number: chNum, name: chName, program: progTitle };
+                kpiActiveVal = `${chNum}${chName ? " · " + chName : ""}`;
+                kpiTypeVal = progTitle || "Live broadcast";
+                displayTitle = progTitle ? `${progTitle} (${chNum}${chName ? " " + chName : ""})` : kpiActiveVal;
+                nowSubText = progDesc || [sigMode, sigQual ? `Signal ${sigQual}%` : ""].filter(Boolean).join(" · ");
+                kpiPosOverride = [sigMode, sigQual ? `${sigQual}% sig` : ""].filter(Boolean).join(" · ") || "Live broadcast";
+              }
+            }
+          } catch {}
+        } else {
+          activeLiveChannel = null;
+        }
+        updatePinLiveBtn();
+
+        $("kpiActive").textContent = kpiActiveVal;
+        $("kpiType").textContent = kpiTypeVal;
 
         const playerNode = mediaDoc.querySelector("player");
         const state = playerNode ? (playerNode.getAttribute("state") || "idle") : "idle";
@@ -2379,7 +2595,7 @@
         $("kpiOs").textContent = osVer ? `Roku OS ${osVer}` : "--";
 
         $("nowTitle").textContent = displayTitle;
-        $("nowSub").textContent = [model, osVer ? `Roku OS ${osVer}` : "", newUiLoc ? newUiLoc : ""].filter(Boolean).join(" · ");
+        $("nowSub").textContent = nowSubText || [model, osVer ? `Roku OS ${osVer}` : "", newUiLoc ? newUiLoc : ""].filter(Boolean).join(" · ");
 
         // Prefer ui-location icon (e.g. tvinput.dtv) when numeric active-app id 404s on Live TV
         const iconCandidates = [];
@@ -2392,7 +2608,7 @@
         const posMs = parseMs(posRaw);
         const durMs = parseMs(durRaw);
         const progWrap = $("progressWrap");
-        if (durMs > 0) {
+        if (durMs > 0 && !kpiPosOverride) {
           progWrap.classList.add("show");
           const pct = Math.max(0, Math.min(100, (posMs / durMs) * 100));
           $("progressFill").style.width = `${pct}%`;
@@ -2403,7 +2619,7 @@
           $("kpiPos").textContent = `${pTxt} / ${dTxt}`;
         } else {
           progWrap.classList.remove("show");
-          $("kpiPos").textContent = activeUiLocation === "tvinput.dtv" ? "Live broadcast" : "--";
+          $("kpiPos").textContent = kpiPosOverride || (activeUiLocation === "tvinput.dtv" ? "Live broadcast" : "--");
         }
 
         if (changed) {
@@ -2480,13 +2696,17 @@
       localStorage.setItem("roku_tv_ip", tvIp);
       upsertSavedTV(name, tvIp);
       apps = [];
+      tvChannels = [];
       activeAppId = null;
       activeUiLocation = null;
+      activeLiveChannel = null;
+      updatePinLiveBtn();
       $("nowIcon").dataset.iconKey = "";
       renderApps();
       renderInputs();
       pollStatus();
       loadApps();
+      loadTvChannels();
       toast(`Connected to ${name || tvIp}`);
     }
 
@@ -2717,11 +2937,14 @@
       });
     });
 
+    $("pinLiveBtn").addEventListener("click", (e) => togglePinChannel(activeLiveChannel, e));
+
     $("refreshAllBtn").addEventListener("click", () => {
       failedIcons.clear();
       $("nowIcon").dataset.iconKey = "";
       pollStatus();
       loadApps();
+      loadTvChannels();
       toast("Refreshed");
     });
 
@@ -2758,8 +2981,11 @@
     $("resetLocalBtn").addEventListener("click", () => {
       localStorage.removeItem(LOG_STORAGE_KEY);
       localStorage.removeItem("roku_fav_apps");
+      localStorage.removeItem("roku_pinned_channels");
       cmdLog = [];
       favIds = new Set();
+      pinnedChannels = [];
+      updatePinLiveBtn();
       renderLog();
       renderApps();
       toast("Local data cleared");
@@ -2854,7 +3080,7 @@
         setDrawerOpen(true);
       }
       $("tvIp").value = tvIp;
-      await Promise.all([pollStatus(), loadApps()]);
+      await Promise.all([pollStatus(), loadApps(), loadTvChannels()]);
       pollTimer = setInterval(pollStatus, 3000);
     })();
   </script>

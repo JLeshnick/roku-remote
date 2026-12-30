@@ -194,6 +194,17 @@ class RokuProxyHandler(BaseHTTPRequestHandler):
         if not roku_path.startswith("/"):
             roku_path = "/" + roku_path
 
+        # Forward any extra query params (e.g. ch=5.1 for /launch/tvinput.dtv) except our own "ip"
+        extra_params = []
+        for k, vals in qs.items():
+            if k == "ip":
+                continue
+            for v in vals:
+                extra_params.append((k, v))
+        if extra_params:
+            from urllib.parse import urlencode
+            roku_path = f"{roku_path}?{urlencode(extra_params)}"
+
         target = f"http://{tv_ip}:8060{roku_path}"
         req = urllib.request.Request(target, method=method)
         try:
