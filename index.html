@@ -180,7 +180,7 @@
       display: flex; flex-direction: column;
       width: 100vw; height: 100vh; height: 100dvh;
       overflow: hidden; background: var(--bg-body);
-      transition: margin-right var(--dur-med) var(--ease);
+      transition: width var(--dur-med) var(--ease);
     }
 
     header.nav-bar {
@@ -716,6 +716,7 @@
     .detail-grab { display: none; justify-content: center; padding: 8px 0 2px; }
     .detail-grab span { width: 40px; height: 4px; border-radius: 2px; background: var(--border-focus); }
 
+    .mobile-info-card { display: none; }
     .drawer-rail {
       position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 46;
       width: 24px; padding: 12px 0; gap: 8px; border-radius: var(--radius) 0 0 var(--radius);
@@ -725,8 +726,12 @@
     body.drawer-open .drawer-rail { right: min(var(--drawer-w), 96vw); }
     .drawer-rail-lbl { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 12px; font-weight: 500; }
     @media (min-width: 1120px) {
-      body.drawer-open .app-shell { margin-right: var(--drawer-w); }
+      body.drawer-open .app-shell { width: calc(100vw - var(--drawer-w)); }
       body.drawer-open .drawer-backdrop { opacity: 0; pointer-events: none; }
+    }
+    @media (min-width: 1120px) and (max-width: 1460px) {
+      body.drawer-open .ip-group { display: none; }
+      body.drawer-open .tv-select { max-width: 132px; }
     }
     .drawer-backdrop {
       position: fixed; inset: 0; z-index: 40; background: rgba(9, 9, 11, 0.55);
@@ -854,21 +859,28 @@
       body[data-mtab="remote"] header.nav-bar .brand { display: none; }
       body[data-mtab="remote"] header.nav-bar {
         display: flex; align-items: center; justify-content: space-between;
-        padding: calc(6px + env(safe-area-inset-top, 0px)) 14px 4px;
+        padding: calc(6px + env(safe-area-inset-top, 0px)) 12px 4px;
         gap: 8px;
       }
-      body[data-mtab="remote"] header.nav-bar .nav-left { flex: 0 0 auto; }
+      body[data-mtab="remote"] header.nav-bar .nav-left { flex: 0 0 auto; order: 1; }
+      body[data-mtab="remote"] header.nav-bar #discoverBtnMobile { width: 32px; padding: 0; }
+      body[data-mtab="remote"] header.nav-bar #discoverBtnMobile .btn-label { display: none; }
       body[data-mtab="remote"] header.nav-bar .view-mode-switch {
-        flex: 1; max-width: 240px; height: 32px; padding: 2px;
+        flex: 1; min-width: 0; max-width: none; height: 32px; padding: 2px; order: 2;
         background: rgba(255, 255, 255, 0.06);
         border-color: rgba(255, 255, 255, 0.10);
       }
+      :root[data-theme="light"] body[data-mtab="remote"] header.nav-bar .view-mode-switch {
+        background: var(--bg-input); border-color: var(--border);
+      }
+      body[data-mtab="remote"] header.nav-bar .nav-right { flex: 0 0 auto; order: 3; }
       body[data-mtab="apps"] .remote-card, body[data-mtab="apps"] .status-card { display: none; }
       body[data-mtab="apps"] .right-col, body[data-mtab="apps"] .apps-card { display: flex; flex: 1; width: 100%; padding: 8px 10px; }
       body[data-mtab="apps"] .apps-card { padding: 0; }
       body[data-mtab="status"] .remote-card, body[data-mtab="status"] .apps-card { display: none; }
-      body[data-mtab="status"] .right-col { display: flex; flex: 1; width: 100%; overflow-y: auto; padding: 8px 10px; }
+      body[data-mtab="status"] .right-col { display: flex; flex: 1; width: 100%; overflow-y: auto; padding: 8px 10px 14px; gap: 10px; }
       body[data-mtab="status"] .status-card { display: block; width: 100%; }
+      body[data-mtab="status"] .mobile-info-card { display: flex; flex-direction: column; width: 100%; }
       body[data-mtab="status"] header.nav-bar { grid-template-rows: auto auto auto; }
       body[data-mtab="status"] .header-actions {
         display: flex; grid-column: 1 / -1; grid-row: 3;
@@ -923,12 +935,14 @@
       body[data-mtab="apps"] #appFilterGroup button { height: 32px; padding: 0 6px; }
       body[data-mtab="apps"] .apps-toolbar { padding: 8px 10px; }
       body[data-mtab="status"] .status-card > .card-hdr {
-        padding: 8px 12px; min-height: 0;
+        padding: 10px 12px; min-height: 0; gap: 8px;
       }
       body[data-mtab="status"] .status-card .card-title { display: none; }
-      body[data-mtab="status"] .status-card .now-row { display: none; }
       body[data-mtab="status"] .status-card .card-body { padding: 12px; }
-      body[data-mtab="status"] .status-card .card-body:not(:has(.progress-wrap.show)) { display: none; }
+      body[data-mtab="status"] .status-card .now-row { display: flex; }
+      body[data-mtab="apps"] .apps-card .card-body { padding-bottom: 16px; }
+      .mobile-info-card .info-table td { padding: 10px 12px; }
+      .mobile-info-card .share-strip { border-top: 1px solid var(--border); }
 
       .now-dock {
         display: flex; flex-direction: column; align-items: stretch; gap: 6px;
@@ -1273,6 +1287,20 @@
           <div class="card-body">
             <div id="appsGrid" class="apps-grid">
               <div class="empty-state">Connect to a Roku TV to load installed apps</div>
+            </div>
+          </div>
+        </section>
+        <section class="card mobile-info-card" aria-label="Device details">
+          <div class="card-hdr">
+            <h2 class="card-title">Device details</h2>
+            <button class="btn btn-sm" id="mobileOpenInspectorBtn" type="button">Command log</button>
+          </div>
+          <table class="info-table"><tbody id="mobileInfoBody"></tbody></table>
+          <div id="mobileShareBox" class="share-strip" style="display:none;">
+            <span>Open on another device</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <code id="mobileShareUrl">--</code>
+              <button class="btn btn-sm" id="mobileCopyShareBtn" type="button">Copy</button>
             </div>
           </div>
         </section>
@@ -2094,10 +2122,13 @@
         ["Time zone", xmlText(doc, "time-zone-name")],
         ["Power mode", xmlText(doc, "power-mode")],
       ];
-      $("infoBody").innerHTML = fields
+      const infoRows = fields
         .filter(([, v]) => v)
         .map(([k, v]) => `<tr><td class="k">${escapeHtml(k)}</td><td class="v">${escapeHtml(v)}</td></tr>`)
         .join("");
+      $("infoBody").innerHTML = infoRows;
+      const mobileInfo = $("mobileInfoBody");
+      if (mobileInfo) mobileInfo.innerHTML = infoRows;
     }
 
     async function pollStatus() {
@@ -2865,6 +2896,16 @@
       }
     });
 
+    // Mobile Device details controls
+    const mobileInspBtn = $("mobileOpenInspectorBtn");
+    if (mobileInspBtn) {
+      mobileInspBtn.addEventListener("click", () => setDrawerOpen(true));
+    }
+    const mobileCopyBtn = $("mobileCopyShareBtn");
+    if (mobileCopyBtn) {
+      mobileCopyBtn.addEventListener("click", () => $("copyShareBtn").click());
+    }
+
     // Boot
     (async () => {
       $("nowIcon").innerHTML = TV_FALLBACK_ICON;
@@ -2880,6 +2921,11 @@
         if (cfg.lanUrl) {
           $("shareBox").style.display = "flex";
           $("shareUrl").textContent = cfg.lanUrl;
+          const msb = $("mobileShareBox");
+          if (msb) {
+            msb.style.display = "flex";
+            $("mobileShareUrl").textContent = cfg.lanUrl;
+          }
         }
       } catch {}
 
@@ -2889,9 +2935,10 @@
         setDrawerOpen(true);
       }
       $("tvIp").value = tvIp;
-      if (!localStorage.getItem("roku_help_seen") && window.matchMedia("(max-width: 900px)").matches) {
-        $("helpDialog").showModal();
-        localStorage.setItem("roku_help_seen", "1");
+      if (!tvIp) {
+        $("discoverModal").classList.add("open");
+        runDiscovery();
+        return;
       }
       await Promise.all([pollStatus(), loadApps(), loadTvChannels()]);
       pollTimer = setInterval(pollStatus, 3000);

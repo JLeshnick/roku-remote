@@ -294,7 +294,16 @@ def main():
     local_url = f"http://localhost:{PORT}"
     lan_url = f"http://{lan_ip}:{PORT}"
 
-    server = ThreadingHTTPServer((BIND_HOST, PORT), RokuProxyHandler)
+    try:
+        server = ThreadingHTTPServer((BIND_HOST, PORT), RokuProxyHandler)
+    except OSError as e:
+        if e.errno in (48, 98):  # Address already in use (macOS / Linux)
+            print(f"Port {PORT} is already in use — Roku Remote may already be running at {local_url}.")
+            print(f"Or run with another port: ROKU_REMOTE_PORT=8766 python3 server.py --open")
+            if open_browser:
+                webbrowser.open(local_url)
+            return
+        raise
     print(f"Roku Remote running at {local_url}")
     if BIND_HOST == "0.0.0.0" and lan_ip != "127.0.0.1":
         print(f"Share on your Wi-Fi:   {lan_url}")
